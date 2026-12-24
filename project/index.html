@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript & React Interview Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#6366F1; --primary2:#8B5CF6; --cyan:#06B6D4; --teal:#14B8A6;
+    --amber:#F59E0B; --rose:#FB7185;
+    --bg:#0F172A; --bg-soft:#141b30;
+    --card:rgba(255,255,255,0.045); --card-border:rgba(255,255,255,0.09); --line:rgba(255,255,255,0.09);
+    --text:#F8FAFC; --muted:#94A3B8;
+    --disp:'Space Grotesk',sans-serif; --sans:'Inter',sans-serif; --hi:'Noto Sans Devanagari','Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+    --radius:20px;
+  }
+  [data-theme="light"]{
+    --bg:#F1F5F9; --bg-soft:#E2E8F0; --card:rgba(255,255,255,0.65); --card-border:rgba(15,23,42,0.08);
+    --line:rgba(15,23,42,0.09); --text:#0F172A; --muted:#475569;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, rgba(99,102,241,0.20), transparent 55%),
+      radial-gradient(1000px 620px at 95% 0%, rgba(20,184,166,0.16), transparent 55%),
+      radial-gradient(900px 560px at 50% 115%, rgba(139,92,246,0.14), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); line-height:1.65; -webkit-font-smoothing:antialiased;
+    transition:background .3s ease, color .3s ease;
+  }
+  [lang-mode="hi"] .translatable{font-family:var(--hi);}
+  ::selection{background:var(--primary2); color:#fff;}
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:10px;}
+
+  .progress-rail{position:fixed; top:0; left:0; height:3px; width:100%; z-index:200;}
+  .progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--primary),var(--primary2),var(--teal)); transition:width .3s ease;}
+
+  .topbar{
+    position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:16px; padding:14px 26px;
+    background:rgba(15,23,42,0.55); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--line);
+  }
+  [data-theme="light"] .topbar{background:rgba(241,245,249,0.65);}
+  .logo{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:800; font-size:15.5px;}
+  .logo .badge{
+    width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--primary),var(--primary2)); font-size:14px; color:#fff; font-weight:800;
+    box-shadow:0 4px 14px rgba(99,102,241,0.4);
+  }
+  .top-controls{margin-left:auto; display:flex; align-items:center; gap:10px;}
+  .stat-chip{
+    font-family:var(--mono); font-size:11.5px; color:var(--muted); border:1px solid var(--line);
+    padding:7px 12px; border-radius:100px; background:var(--card); display:flex; align-items:center; gap:6px;
+  }
+  .stat-chip b{color:var(--text);}
+  .toggle-btn{
+    display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card);
+    color:var(--text); font-family:var(--sans); font-weight:700; font-size:12.5px;
+    padding:8px 14px; border-radius:100px; cursor:pointer; transition:.2s;
+  }
+  .toggle-btn:hover{border-color:var(--primary2);}
+  .lang-toggle{display:flex; border:1px solid var(--line); border-radius:100px; overflow:hidden; background:var(--card);}
+  .lang-toggle button{
+    border:none; background:transparent; color:var(--muted); font-weight:700; font-size:12.5px;
+    padding:8px 16px; cursor:pointer; transition:.2s; font-family:var(--sans);
+  }
+  .lang-toggle button.active{background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff;}
+
+  .hero{max-width:1180px; margin:0 auto; padding:64px 26px 20px; text-align:center;}
+  .kicker{
+    display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:12.5px; color:var(--teal);
+    border:1px solid rgba(20,184,166,0.3); padding:7px 16px; border-radius:100px; background:rgba(20,184,166,0.08);
+  }
+  h1.title{
+    font-family:var(--disp); font-weight:800; font-size:clamp(32px,5.4vw,58px);
+    margin:24px auto 16px; letter-spacing:-1.5px; line-height:1.1; max-width:820px;
+  }
+  h1.title .grad{
+    background:linear-gradient(135deg,var(--primary),var(--cyan),var(--teal));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{max-width:660px; margin:0 auto 34px; color:var(--muted); font-size:17px;}
+  .hero-buttons{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:46px;}
+  .btn-primary, .btn-secondary{
+    font-family:var(--sans); font-weight:700; font-size:14.5px; padding:14px 26px; border-radius:14px;
+    cursor:pointer; border:none; transition:.2s; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff; box-shadow:0 10px 30px -10px rgba(99,102,241,0.6);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 34px -8px rgba(99,102,241,0.7);}
+  .btn-secondary{background:var(--card); color:var(--text); border:1px solid var(--card-border);}
+  .btn-secondary:hover{border-color:var(--teal);}
+
+  .stats-row{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:900px; margin:0 auto;}
+  .stat-card{
+    background:var(--card); border:1px solid var(--card-border); border-radius:16px; padding:20px 14px;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .stat-card .num{font-family:var(--disp); font-weight:800; font-size:26px; background:linear-gradient(135deg,var(--primary),var(--teal)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .stat-card .lbl{font-size:12px; color:var(--muted); margin-top:4px;}
+
+  .controls{max-width:1180px; margin:44px auto 0; padding:0 26px; display:flex; flex-wrap:wrap; gap:14px; align-items:center;}
+  .tabs{display:flex; gap:6px; background:var(--card); border:1px solid var(--card-border); padding:6px; border-radius:14px; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);}
+  .tab-btn{
+    font-family:var(--disp); font-weight:700; font-size:14px; border:none; background:transparent; color:var(--muted);
+    padding:11px 22px; border-radius:10px; cursor:pointer; transition:.2s; display:flex; align-items:center; gap:9px;
+  }
+  .tab-btn .dot{width:8px; height:8px; border-radius:50%;}
+  .tab-btn[data-tab="js"] .dot{background:#f7df1e;}
+  .tab-btn[data-tab="react"] .dot{background:var(--cyan);}
+  .tab-btn.active[data-tab="js"]{background:rgba(247,223,30,0.14); color:#f7df1e;}
+  .tab-btn.active[data-tab="react"]{background:rgba(6,182,212,0.14); color:var(--cyan);}
+
+  .search-wrap{flex:1; min-width:230px; position:relative;}
+  .search-wrap input{
+    width:100%; background:var(--card); border:1px solid var(--card-border); color:var(--text);
+    font-family:var(--sans); font-size:14.5px; padding:14px 16px 14px 44px; border-radius:14px; outline:none; transition:.2s;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .search-wrap input::placeholder{color:var(--muted);}
+  .search-wrap input:focus{border-color:var(--primary2); box-shadow:0 0 0 3px rgba(139,92,246,0.15);}
+  .search-wrap .icon{position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px;}
+  .count-pill{
+    font-family:var(--mono); font-size:12px; color:var(--muted); border:1px solid var(--card-border);
+    padding:12px 16px; border-radius:14px; background:var(--card); white-space:nowrap;
+  }
+  .count-pill b{color:var(--text);}
+
+  .layout{max-width:1180px; margin:28px auto 100px; padding:0 26px; display:grid; grid-template-columns:250px 1fr; gap:30px; align-items:start;}
+  .sidebar{
+    position:sticky; top:84px; border:1px solid var(--card-border); background:var(--card); border-radius:var(--radius);
+    padding:16px; max-height:calc(100vh - 106px); overflow:auto; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  .sidebar h4{font-family:var(--mono); font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin:4px 8px 12px;}
+  .sidebar a{
+    display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; color:var(--muted);
+    text-decoration:none; font-size:13px; margin-bottom:2px; transition:.15s; border-left:2px solid transparent;
+  }
+  .sidebar a .check{width:6px; height:6px; border-radius:50%; background:var(--line); flex-shrink:0; transition:.2s;}
+  .sidebar a.read .check{background:var(--teal); box-shadow:0 0 6px var(--teal);}
+  .sidebar a:hover{background:var(--bg-soft); color:var(--text);}
+  .sidebar a.active{color:var(--text); background:var(--bg-soft); border-left:2px solid var(--primary2);}
+
+  .questions{display:flex; flex-direction:column; gap:16px;}
+  .card{
+    border:1px solid var(--card-border); background:var(--card); border-radius:var(--radius); overflow:hidden;
+    transition:border-color .2s, box-shadow .2s; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  .card:hover{border-color:rgba(139,92,246,0.35); box-shadow:0 14px 34px -20px rgba(99,102,241,0.5);}
+  .card.open{border-color:rgba(139,92,246,0.5);}
+  .card .qrow{display:flex; align-items:flex-start; gap:16px; padding:20px 22px; cursor:pointer; user-select:none;}
+  .qnum{
+    font-family:var(--mono); font-size:12px; font-weight:700; background:var(--bg-soft); color:var(--muted);
+    border-radius:9px; padding:5px 9px; margin-top:1px; flex-shrink:0;
+  }
+  .card.open .qnum{background:linear-gradient(135deg,var(--primary),var(--primary2)); color:#fff;}
+  .qmain{flex:1; min-width:0;}
+  .qtag{display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.6px; padding:3px 9px; border-radius:100px; margin-bottom:9px; text-transform:uppercase; font-weight:700;}
+  .qtag.js{background:rgba(247,223,30,0.14); color:#f7df1e;}
+  .qtag.react{background:rgba(6,182,212,0.14); color:var(--cyan);}
+  .qtext{font-family:var(--disp); font-weight:700; font-size:16.5px; margin:0; letter-spacing:-.2px;}
+  .qtext.hi-text{font-family:var(--hi); font-weight:700;}
+  .chev{font-family:var(--mono); color:var(--muted); flex-shrink:0; margin-top:6px; transition:transform .25s; font-size:13px;}
+  .card.open .chev{transform:rotate(90deg); color:var(--primary2);}
+
+  .answer{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+  .card.open .answer{max-height:6000px; transition:max-height .7s ease;}
+  .answer-inner{padding:0 22px 24px 22px;}
+
+  .block{border-radius:14px; padding:16px 18px; margin-bottom:14px; border:1px solid transparent;}
+  .block.eli5{background:rgba(139,92,246,0.08); border-color:rgba(139,92,246,0.25);}
+  .block.why{background:rgba(245,158,11,0.07); border-color:rgba(245,158,11,0.25);}
+  .block.detail{background:rgba(6,182,212,0.06); border-color:var(--line);}
+  .block.mistakes{background:rgba(251,113,133,0.07); border-color:rgba(251,113,133,0.25);}
+  .block.kidblock{background:rgba(20,184,166,0.08); border-color:rgba(20,184,166,0.3);}
+  .block.oneanswer{background:rgba(139,92,246,0.06); border-color:rgba(139,92,246,0.22);}
+  .inline-sub-label{font-family:var(--mono); font-size:11.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin:18px 0 8px;}
+  .block.keypoints{background:rgba(20,184,166,0.08); border-color:rgba(20,184,166,0.28);}
+  .block-label{
+    display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; font-weight:700;
+    letter-spacing:.8px; text-transform:uppercase; margin-bottom:9px;
+  }
+  .block.eli5 .block-label{color:var(--primary2);}
+  .block.kidblock .block-label{color:var(--teal);}
+  .block.why .block-label{color:var(--amber);}
+  .block.detail .block-label{color:var(--cyan);}
+  .block.mistakes .block-label{color:var(--rose);}
+  .block.keypoints .block-label{color:var(--teal);}
+  .block p{margin:0 0 10px; font-size:14.5px; color:var(--text); opacity:.88;}
+  .block p:last-child{margin-bottom:0;}
+  .block ul{margin:0 0 10px; padding-left:20px; font-size:14.5px; color:var(--text); opacity:.88;}
+  .block li{margin-bottom:7px;}
+  .block strong{opacity:1; color:var(--text);}
+  .keypoints-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .kp-chip{
+    background:rgba(20,184,166,0.14); border:1px solid rgba(20,184,166,0.35); color:var(--text);
+    font-size:13px; padding:8px 12px; border-radius:10px; opacity:.95;
+  }
+  .kp-chip b{color:var(--teal);}
+  .mistake-item{display:flex; gap:10px; align-items:flex-start; margin-bottom:9px; font-size:14.5px; opacity:.9;}
+  .mistake-item:last-child{margin-bottom:0;}
+  .mistake-x{color:var(--rose); font-weight:800; flex-shrink:0; margin-top:1px;}
+
+  pre{background:rgba(0,0,0,0.35); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow-x:auto; margin:6px 0 14px;}
+  [data-theme="light"] pre{background:#0F172A;}
+  code{font-family:var(--mono); font-size:13px; color:#dbe2f0; line-height:1.6;}
+  .kw{color:#c586c0;} .str{color:#ce9178;} .cm{color:#6a9955;} .fn{color:#dcdcaa;} .num{color:#b5cea8;}
+
+  .tip{display:flex; gap:10px; background:rgba(20,184,166,0.08); border:1px solid rgba(20,184,166,0.3); border-radius:12px; padding:13px 15px; font-size:13.5px; color:var(--text); opacity:.92;}
+  .tip b{color:var(--teal); opacity:1;}
+
+  .empty-state{text-align:center; padding:70px 20px; color:var(--muted); font-family:var(--mono); font-size:14px;}
+  footer{max-width:1180px; margin:0 auto 70px; padding:0 26px; text-align:center; color:var(--muted); font-family:var(--mono); font-size:12.5px;}
+  footer .rule{height:1px; background:var(--line); margin:0 0 28px;}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;} .sidebar{position:static; max-height:none;}
+    .stats-row{grid-template-columns:repeat(2,1fr);}
+    .top-controls{gap:6px;} .stat-chip{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important;}}
+</style>
+</head>
+<body data-theme="dark" lang-mode="en">
+
+<div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="topbar">
+  <div class="logo"><span class="badge">JR</span> Interview Mastery</div>
+  <div class="top-controls">
+    <div class="stat-chip">Read: <b id="readCount">0</b>/<b id="totalCount">34</b></div>
+    <div class="lang-toggle">
+      <button id="langEnBtn" class="active">EN</button>
+      <button id="langHiBtn">हिं</button>
+    </div>
+    <button class="toggle-btn" id="themeBtn">☀️ <span id="themeLabel">Light</span></button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="kicker">✨ <span class="translatable" data-en="PREMIUM INTERVIEW PREP — NOW WITH DEEPER ANSWERS" data-hi="प्रीमियम इंटरव्यू तैयारी — अब और गहराई से">PREMIUM INTERVIEW PREP — NOW WITH DEEPER ANSWERS</span></div>
+  <h1 class="title translatable" data-en='JavaScript &amp; React <span class="grad">Interview Mastery</span>' data-hi='जावास्क्रिप्ट और रिएक्ट <span class="grad">इंटरव्यू मास्टरी</span>'>JavaScript &amp; React <span class="grad">Interview Mastery</span></h1>
+  <p class="sub translatable" data-en="Every question now comes in 5 layers: a simple story, why it actually matters, the full technical answer with code, common mistakes people make, and a quick-revision summary." data-hi="अब हर सवाल 5 layers में है: एक आसान कहानी, ये असल में क्यों ज़रूरी है, code के साथ पूरा technical answer, लोग जो common गलतियाँ करते हैं, और एक quick-revision summary।">Every question now comes in 5 layers: a simple story, why it actually matters, the full technical answer with code, common mistakes people make, and a quick-revision summary.</p>
+
+  <div class="hero-buttons">
+    <button class="btn-primary" onclick="document.querySelector('.controls').scrollIntoView({behavior:'smooth'})">🚀 <span class="translatable" data-en="Start Learning" data-hi="शुरू करें">Start Learning</span></button>
+    <button class="btn-secondary" onclick="window.print()">⬇️ <span class="translatable" data-en="Save / Print Notes" data-hi="नोट्स सेव / प्रिंट करें">Save / Print Notes</span></button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="num">34</div><div class="lbl translatable" data-en="Total Questions" data-hi="कुल सवाल">Total Questions</div></div>
+    <div class="stat-card"><div class="num">5</div><div class="lbl translatable" data-en="Layers per Answer" data-hi="हर answer में layers">Layers per Answer</div></div>
+    <div class="stat-card"><div class="num">17+17</div><div class="lbl translatable" data-en="JS + React Topics" data-hi="JS + React टॉपिक्स">JS + React Topics</div></div>
+    <div class="stat-card"><div class="num">2</div><div class="lbl translatable" data-en="Languages" data-hi="भाषाएँ">Languages</div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="js"><span class="dot"></span> JavaScript</button>
+    <button class="tab-btn" data-tab="react"><span class="dot"></span> React JS</button>
+  </div>
+  <div class="search-wrap">
+    <span class="icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="Search a topic... (e.g. closures, hooks, this)">
+  </div>
+  <div class="count-pill"><b id="visibleCount">0</b> <span class="translatable" data-en="questions showing" data-hi="सवाल दिख रहे हैं">questions showing</span></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4 class="translatable" data-en="Jump to" data-hi="यहाँ जाएँ">Jump to</h4>
+    <div id="sidebarLinks"></div>
+  </aside>
+  <main class="questions" id="questions"></main>
+</div>
+
+<footer>
+  <div class="rule"></div>
+  <span class="translatable" data-en="Read all 5 layers, then close your eyes and try explaining the answer out loud without looking. That's the real test. Good luck! 🚀" data-hi="सारी 5 layers पढ़ो, फिर आँखें बंद करके बिना देखे जवाब को ज़ोर से बोलकर explain करने की कोशिश करो। यही असली test है। All the best! 🚀">Read all 5 layers, then close your eyes and try explaining the answer out loud without looking. That's the real test. Good luck! 🚀</span>
+</footer>
+
+<script>
+const readSet = new Set();
+let currentLang = 'en';
+let currentTheme = 'dark';
+
+// ---------------- DATA ----------------
+const jsData = [
+{
+  q_en: "What is the difference between var, let and const?",
+  q_hi: "var, let और const में क्या अंतर है?",
+  eli5_en: `Imagine three types of boxes for your toys. A <strong>var</strong> box can be opened from anywhere in the whole house — its rules are loose. A <strong>let</strong> box only works inside the room you put it in — take it out of the room and it disappears. A <strong>const</strong> box is like <strong>let</strong>, but once you close it, you can never swap it for a different box — though if it's a toy box, you can still rearrange the toys inside.`,
+  eli5_hi: `सोचो तुम्हारे खिलौनों के लिए तीन तरह के डिब्बे हैं। <strong>var</strong> वाला डिब्बा पूरे घर में कहीं से भी खोला जा सकता है — इसके नियम ढीले हैं। <strong>let</strong> वाला डिब्बा सिर्फ उसी कमरे में काम करता है जहाँ रखा हो। <strong>const</strong> वाला डिब्बा भी <strong>let</strong> जैसा है, लेकिन एक बार बंद करने के बाद उसे बदल नहीं सकते — हालांकि अंदर के खिलौने घुमा-फिरा सकते हो।`,
+  why_en: `Before ES6 (2015), <code>var</code> was the only option, and its loose function-scoping caused countless real bugs — especially inside loops, where callbacks accidentally shared the same variable. <code>let</code> and <code>const</code> were introduced specifically to make scope predictable, catch bugs earlier, and make code intent explicit ("this value will never change" vs "this can be reassigned").`,
+  why_hi: `ES6 (2015) से पहले <code>var</code> ही इकलौता option था, और इसकी loose function-scoping की वजह से बहुत सारे असली bugs आते थे — खासकर loops के अंदर, जहाँ callbacks गलती से एक ही variable share कर लेते थे। <code>let</code> और <code>const</code> खासतौर पर scope को predictable बनाने, bugs जल्दी पकड़ने, और code का intent साफ़ बताने के लिए लाए गए ("ये value कभी नहीं बदलेगी" बनाम "इसे reassign किया जा सकता है")।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> In the interview I'd say: "var is function-scoped and can be re-declared, let and const are block-scoped, and const additionally can't be reassigned after declaration — that's the core difference."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> Interview में यूँ बोलो: "var function-scoped होता है और re-declare हो सकता है, जबकि let और const block-scoped हैं, और const को reassign नहीं किया जा सकता — यही मुख्य फ़र्क़ है।"`,
+  detail_en: `
+  <p><strong>var</strong> is <strong>function-scoped</strong>. It gets "hoisted" and automatically set to <code>undefined</code> before your code runs. You can re-declare and update it freely, and it ignores block boundaries like <code>if</code> or <code>for</code>.</p>
+  <p><strong>let</strong> is <strong>block-scoped</strong> — it only exists inside the nearest <code>{ }</code> it was declared in. You can update it, but you can't re-declare it in the same scope.</p>
+  <p><strong>const</strong> is also block-scoped, but you can never reassign it. Note: if a <code>const</code> holds an object or array, you can still change what's <em>inside</em> it — you just can't point the variable at a completely different value.</p>
+  `,
+  detail_hi: `
+  <p><strong>var</strong> <strong>function-scoped</strong> होता है। कोड चलने से पहले ये "hoist" होकर अपने आप <code>undefined</code> बन जाता है। इसे बार-बार declare और update कर सकते हो, और ये <code>if</code> या <code>for</code> जैसे block की सीमाओं को नज़रअंदाज़ करता है।</p>
+  <p><strong>let</strong> <strong>block-scoped</strong> होता है — ये सिर्फ उसी नज़दीकी <code>{ }</code> के अंदर मौजूद रहता है। इसे update कर सकते हो, लेकिन उसी scope में दोबारा declare नहीं कर सकते।</p>
+  <p><strong>const</strong> भी block-scoped होता है, लेकिन इसे कभी reassign नहीं कर सकते। ध्यान दो: अगर const किसी object या array को hold करता है, तो उसके अंदर की values फिर भी बदल सकते हो।</p>
+  `,
+  mistakes_en: ["Using <code>var</code> inside loops with async callbacks, expecting each callback to get a different value.", "Thinking <code>const</code> makes an object fully immutable — it only locks the variable binding, not the object's contents.", "Re-declaring a <code>let</code> variable in the same scope and being surprised by a SyntaxError."],
+  mistakes_hi: ["Loops के अंदर <code>var</code> इस्तेमाल करना async callbacks के साथ, ये सोचकर कि हर callback को अलग value मिलेगी।", "ये सोचना कि <code>const</code> object को पूरी तरह immutable बना देता है — ये सिर्फ variable binding को lock करता है, object के अंदर की values को नहीं।", "उसी scope में <code>let</code> variable को दोबारा declare करना और SyntaxError से हैरान होना।"],
+  key_en: ["var = function scope", "let/const = block scope", "const = no reassignment", "TDZ applies to let/const"],
+  key_hi: ["var = function scope", "let/const = block scope", "const = reassign नहीं होता", "TDZ let/const पर लागू होता है"],
+  tip_en: "Say clearly in interviews: modern JS prefers <b>let</b> and <b>const</b> because block scoping is predictable and avoids accidental bugs.",
+  tip_hi: "Interview में साफ़ बोलो: modern JS में <b>let</b> और <b>const</b> को prefer किया जाता है क्योंकि block scoping predictable होती है।"
+},
+{
+  q_en: "What is hoisting?",
+  q_hi: "Hoisting क्या है?",
+  eli5_en: `Imagine your teacher secretly writes every student's name on the attendance sheet before class even starts — even the names of kids who haven't walked in yet. That's like <strong>hoisting</strong>: JavaScript "reserves a spot" for your variables and functions before it actually runs your code line by line.`,
+  eli5_hi: `सोचो तुम्हारी टीचर क्लास शुरू होने से पहले ही attendance sheet पर हर बच्चे का नाम गुपचुप लिख देती है। यही <strong>hoisting</strong> है: JavaScript तुम्हारा code line-by-line चलाने से पहले ही variables और functions के लिए "जगह रिज़र्व" कर देता है।`,
+  why_en: `Understanding hoisting explains a huge chunk of "weird JavaScript behavior" interviewers love to test — like why a variable prints <code>undefined</code> instead of throwing an error, or why you can call a function before its definition in the file. It's really about how the JS engine has a two-pass system: first it scans and registers names, then it actually runs the code.`,
+  why_hi: `Hoisting समझना उस बहुत सारे "अजीब JavaScript behavior" को समझाता है जो interviewers टेस्ट करना पसंद करते हैं — जैसे variable error फेंकने की बजाय <code>undefined</code> क्यों print करता है, या function को उसकी definition से पहले क्यों call कर सकते हैं। असल में JS engine के दो-pass system की वजह से ऐसा होता है: पहले ये नामों को scan करके register करता है, फिर actually कोड चलाता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Hoisting means JS moves declarations to the top of their scope during compile phase — var gets undefined, let/const stay in a temporal dead zone until the line runs."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Hoisting का मतलब है compile phase में JS declarations को scope के top पर ले जाता है — var को undefined मिल जाता है, जबकि let/const उस line तक temporal dead zone में रहते हैं।"`,
+  detail_en: `
+  <p>Hoisting is JavaScript's behavior of processing variable and function <strong>declarations</strong> during a "compile" step, before actually executing the code line-by-line.</p>
+  <ul>
+    <li><strong>var</strong> declarations are hoisted and initialized with <code>undefined</code>.</li>
+    <li><strong>Function declarations</strong> are hoisted completely — you can call them before the line where they're written.</li>
+    <li><strong>let/const</strong> are hoisted too, but stay in a <strong>Temporal Dead Zone (TDZ)</strong> — accessing them before their declaration line throws an error.</li>
+  </ul>
+  `,
+  detail_hi: `
+  <p>Hoisting JavaScript का वो behavior है जिसमें code line-by-line चलने से पहले "compile" step में variable और function <strong>declarations</strong> को process कर लिया जाता है।</p>
+  <ul>
+    <li><strong>var</strong> declarations hoist होकर <code>undefined</code> से initialize हो जाती हैं।</li>
+    <li><strong>Function declarations</strong> पूरी तरह hoist होती हैं — इन्हें उस line से पहले भी call कर सकते हो जहाँ वो लिखी गई हैं।</li>
+    <li><strong>let/const</strong> भी hoist होते हैं, लेकिन ये <strong>Temporal Dead Zone (TDZ)</strong> में रहते हैं।</li>
+  </ul>
+  `,
+  mistakes_en: ["Confusing function declarations (fully hoisted) with function expressions assigned to <code>var</code> (only the variable is hoisted, not the function body).", "Assuming <code>let</code>/<code>const</code> are not hoisted at all — they are, they just can't be accessed before declaration.", "Relying on hoisting instead of writing declarations at the top for readability."],
+  mistakes_hi: ["Function declarations (पूरी तरह hoisted) को function expressions से confuse करना जो <code>var</code> को assign होते हैं (सिर्फ variable hoist होता है, function body नहीं)।", "ये मान लेना कि <code>let</code>/<code>const</code> बिल्कुल hoist नहीं होते — होते हैं, बस declaration से पहले access नहीं कर सकते।", "Readability के लिए declarations को ऊपर लिखने की बजाय hoisting पर भरोसा करना।"],
+  key_en: ["Declarations processed before execution", "var → undefined", "let/const → TDZ error", "function declarations fully hoisted"],
+  key_hi: ["Execution से पहले declarations process होती हैं", "var → undefined", "let/const → TDZ error", "function declarations पूरी तरह hoist"]
+},
+{
+  q_en: "What are closures? Explain with an example.",
+  q_hi: "Closures क्या हैं? एक उदाहरण के साथ समझाओ।",
+  eli5_en: `Imagine you have a backpack. When you leave your room (a function), you don't leave the backpack behind — you carry it with you everywhere, and only <em>you</em> can open it. A <strong>closure</strong> is like a function that carries its own backpack of variables, even after the place it was born in is long gone.`,
+  eli5_hi: `सोचो तुम्हारे पास एक बैगपैक है। जब तुम अपने कमरे (function) से बाहर जाते हो, तो बैगपैक पीछे नहीं छोड़ते — उसे हर जगह अपने साथ ले जाते हो। <strong>Closure</strong> भी वैसा ही function है जो अपने variables का बैगपैक साथ रखता है, चाहे वो जगह जहाँ वो बना था कब की खत्म हो चुकी हो।`,
+  why_en: `Closures are one of JavaScript's most powerful and most-tested concepts because they enable patterns you'll use constantly: private variables (data hiding without classes), function factories, memoization caches, and event handler state. Nearly every React hook internally relies on closures to "remember" values between renders.`,
+  why_hi: `Closures JavaScript के सबसे powerful और सबसे ज़्यादा test किए जाने वाले concepts में से एक हैं क्योंकि ये ऐसे patterns enable करते हैं जो तुम लगातार इस्तेमाल करोगे: private variables (classes के बिना data hiding), function factories, memoization caches, और event handler state। लगभग हर React hook internally closures पर ही depend करता है renders के बीच values "याद" रखने के लिए।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A closure is a function that remembers the variables from where it was created, even after that outer function has finished running — it's how we build private state and counters."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Closure एक ऐसा function है जो अपने बनने की जगह के variables को याद रखता है, भले ही बाहर वाला function खत्म हो चुका हो — इसी से हम private state और counters बनाते हैं।"`,
+  detail_en: `
+  <p>A closure is a function that <strong>remembers the variables from its outer (lexical) scope</strong>, even after the outer function has already finished running. The inner function keeps permanent access to its parent's variables.</p>
+  <p>The inner function "closes over" the <code>count</code> variable, so it remembers its value between calls. Notice each call to <code>counter()</code> creates a completely separate closure with its own <code>count</code>:</p>
+  `,
+  detail_hi: `
+  <p>Closure एक ऐसा function है जो अपने outer (lexical) scope के <strong>variables को याद रखता है</strong>, भले ही outer function का execution कब का खत्म हो चुका हो। Inner function को अपने parent के variables का permanent access मिल जाता है।</p>
+  <p>Inner function <code>count</code> variable को "close over" कर लेता है। ध्यान दो, <code>counter()</code> की हर call अपना बिल्कुल अलग closure बनाती है:</p>
+  `,
+  mistakes_en: ["Creating closures inside loops with <code>var</code>, causing all closures to share the same final loop value.", "Not realizing every function call creates a brand new, separate closure — they don't share state with each other.", "Overusing closures for state that should really be a class or module, hurting readability."],
+  mistakes_hi: ["Loops के अंदर <code>var</code> के साथ closures बनाना, जिससे सारे closures आखिरी loop value share कर लें।", "ये न समझना कि हर function call अपना बिल्कुल नया, अलग closure बनाता है — वो आपस में state share नहीं करते।", "ऐसी state के लिए closures का ज़्यादा इस्तेमाल करना जो असल में class या module होनी चाहिए, जिससे readability खराब हो।"],
+  key_en: ["Inner fn remembers outer scope", "Survives after outer fn returns", "Each call = new closure", "Used for privacy, currying, memoization"],
+  key_hi: ["Inner function outer scope याद रखता है", "Outer function खत्म होने के बाद भी बचता है", "हर call = नया closure", "Privacy, currying, memoization में इस्तेमाल"]
+},
+{
+  q_en: "How does the 'this' keyword work in JavaScript?",
+  q_hi: "JavaScript में 'this' keyword कैसे काम करता है?",
+  eli5_en: `Think of <strong>this</strong> like the word "me". If your friend says "call me," it means something different depending on <em>who</em> says it. Similarly, <code>this</code> doesn't mean the same thing everywhere — it depends on <em>who called the function</em>, not where the function was written.`,
+  eli5_hi: `<strong>this</strong> को "मैं" शब्द की तरह सोचो। अगर तुम्हारा दोस्त कहे "मुझे कॉल करना," तो इसका मतलब बदल जाता है इस पर कि वो <em>कौन</em> बोल रहा है। वैसे ही, <code>this</code> हर जगह एक जैसा नहीं होता — ये इस पर depend करता है कि function को किसने call किया।`,
+  why_en: `Misunderstanding <code>this</code> is one of the top sources of real production bugs in JavaScript — especially when passing methods as callbacks (like event handlers or <code>setTimeout</code>), where <code>this</code> silently becomes something unexpected. Interviewers use this topic to check if you truly understand JS execution, not just syntax.`,
+  why_hi: `<code>this</code> को गलत समझना JavaScript में असली production bugs का सबसे बड़ा कारण है — खासकर जब methods को callback की तरह pass करते हो (जैसे event handlers या <code>setTimeout</code>), जहाँ <code>this</code> चुपचाप कुछ अजीब बन जाता है। Interviewers इस topic से check करते हैं कि तुम्हें JS execution की असली समझ है या सिर्फ syntax पता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "this refers to whatever object called the function — not where the function is written. Arrow functions are different: they don't have their own this, they borrow it from the surrounding scope."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "this उस object को refer करता है जिसने function को call किया — इस बात से नहीं कि function कहाँ लिखा गया। Arrow functions अलग हैं: उनका अपना this नहीं होता, वो बाहर के scope से उधार लेते हैं।"`,
+  detail_en: `
+  <p>The value of <code>this</code> depends on <strong>how a function is called</strong>, not where it's defined (arrow functions are the one exception).</p>
+  <ul>
+    <li><strong>Plain function call:</strong> <code>this</code> is the global object (or <code>undefined</code> in strict mode).</li>
+    <li><strong>Object method call:</strong> <code>this</code> is the object the method was called on.</li>
+    <li><strong>Arrow function:</strong> has no <code>this</code> of its own — it borrows <code>this</code> from its surrounding scope.</li>
+    <li><strong>Constructor (with new):</strong> <code>this</code> is the newly created object.</li>
+    <li><strong>call/apply/bind:</strong> let you set <code>this</code> explicitly.</li>
+  </ul>
+  `,
+  detail_hi: `
+  <p><code>this</code> की value इस पर depend करती है कि <strong>function को कैसे call किया गया</strong>, न कि वो कहाँ define हुआ है (arrow functions एक अपवाद हैं)।</p>
+  <ul>
+    <li><strong>Plain function call:</strong> <code>this</code> global object होता है।</li>
+    <li><strong>Object method call:</strong> <code>this</code> वही object होता है जिस पर method call हुआ।</li>
+    <li><strong>Arrow function:</strong> अपना कोई <code>this</code> नहीं रखता।</li>
+    <li><strong>Constructor (new के साथ):</strong> <code>this</code> नया बना object होता है।</li>
+    <li><strong>call/apply/bind:</strong> इनसे <code>this</code> को explicitly set कर सकते हैं।</li>
+  </ul>
+  `,
+  mistakes_en: ["Passing an object method as a callback (e.g. to setTimeout or an event listener) and losing its <code>this</code> binding.", "Using a regular function for a callback where an arrow function was needed to inherit the outer <code>this</code>.", "Assuming <code>this</code> refers to 'the function itself' — it never does; it refers to the calling context."],
+  mistakes_hi: ["किसी object method को callback की तरह pass करना (जैसे setTimeout या event listener को) और उसकी <code>this</code> binding खो देना।", "किसी callback के लिए regular function इस्तेमाल करना जहाँ outer <code>this</code> inherit करने के लिए arrow function चाहिए था।", "ये मान लेना कि <code>this</code> 'function खुद' को point करता है — ऐसा कभी नहीं होता; ये calling context को point करता है।"],
+  key_en: ["this depends on call-site, not definition", "Arrow functions borrow outer this", "call/apply/bind set this explicitly", "new creates fresh this"],
+  key_hi: ["this call-site पर depend करता है, definition पर नहीं", "Arrow functions outer this उधार लेते हैं", "call/apply/bind से this explicitly set होता है", "new से नया this बनता है"]
+},
+{
+  q_en: "What is the difference between == and ===?",
+  q_hi: "== और === में क्या अंतर है?",
+  eli5_en: `If you compare a "5" written on paper with a real number 5, <strong>==</strong> is like a friendly judge who says "close enough, they match!" <strong>===</strong> is a strict judge who says "no, one is text and one is a number, they're different."`,
+  eli5_hi: `अगर तुम कागज़ पर लिखे "5" की तुलना असली नंबर 5 से करो, तो <strong>==</strong> एक दोस्ताना जज की तरह है जो कहता है "चलो ठीक है, match करते हैं!" <strong>===</strong> एक सख्त जज की तरह है जो कहता है "नहीं, एक text है, एक number, दोनों अलग हैं।"`,
+  why_en: `Type coercion rules in JavaScript are notoriously quirky (e.g. <code>[] == false</code> is <code>true</code>), and using <code>==</code> in real code has caused genuine production bugs. This question tests whether you know to defend against those quirks by default, which is a strong signal of writing safe, predictable code.`,
+  why_hi: `JavaScript के type coercion rules बदनाम रूप से अजीब हैं (जैसे <code>[] == false</code> का जवाब <code>true</code> आता है), और असली code में <code>==</code> इस्तेमाल करने से genuine production bugs आए हैं। ये सवाल टेस्ट करता है कि क्या तुम्हें by default इन quirks से बचना आता है, जो safe, predictable code लिखने का strong signal है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "== compares after converting types, so 5 equals '5'; === compares both value and type without conversion, so 5 does not equal '5'. I always prefer === to avoid surprising bugs."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "== types convert करके compare करता है, इसलिए 5 और '5' बराबर मान लिए जाते हैं; === value और type दोनों बिना conversion के compare करता है, इसलिए 5 और '5' बराबर नहीं हैं। Bugs से बचने के लिए मैं हमेशा === इस्तेमाल करता हूँ।"`,
+  detail_en: `
+  <p><code>==</code> (loose equality) converts both values to the same type before comparing (called "type coercion").</p>
+  <p><code>===</code> (strict equality) compares both type <em>and</em> value — no conversion happens.</p>
+  <div class="tip"><b>Best practice:</b> Always use <code>===</code> to avoid surprising type-coercion bugs.</div>
+  `,
+  detail_hi: `
+  <p><code>==</code> (loose equality) comparison से पहले दोनों values को same type में convert कर देता है ("type coercion")।</p>
+  <p><code>===</code> (strict equality) type <em>और</em> value दोनों compare करता है — कोई conversion नहीं होती।</p>
+  <div class="tip"><b>Best practice:</b> हमेशा <code>===</code> इस्तेमाल करो।</div>
+  `,
+  mistakes_en: ["Using <code>==</code> out of habit and getting unexpected true/false results with mixed types.", "Not knowing that <code>NaN === NaN</code> is <code>false</code> — use <code>Number.isNaN()</code> to check for NaN.", "Forgetting that <code>null == undefined</code> is true but <code>null === undefined</code> is false."],
+  mistakes_hi: ["आदतन <code>==</code> इस्तेमाल करना और mixed types के साथ unexpected true/false results मिलना।", "ये न जानना कि <code>NaN === NaN</code> भी <code>false</code> है — NaN check करने के लिए <code>Number.isNaN()</code> इस्तेमाल करो।", "ये भूल जाना कि <code>null == undefined</code> true है पर <code>null === undefined</code> false है।"],
+  key_en: ["== converts types first", "=== checks type + value", "Always prefer ===", "NaN never equals itself"],
+  key_hi: ["== पहले types convert करता है", "=== type + value दोनों check करता है", "हमेशा === prefer करो", "NaN कभी खुद के बराबर नहीं होता"]
+},
+{
+  q_en: "What is the Event Loop, Call Stack, and Microtask/Macrotask queue?",
+  q_hi: "Event Loop, Call Stack और Microtask/Macrotask queue क्या हैं?",
+  eli5_en: `Imagine a single waiter (JavaScript) with one hand — he can carry one plate at a time (Call Stack). If a dish needs to bake in the oven (a timer or network request), he starts other orders while it bakes. When the oven beeps, the dish joins a line to be served. Important orders (Microtasks, like promises) always get served before regular orders (Macrotasks, like setTimeout).`,
+  eli5_hi: `सोचो एक restaurant में एक ही वेटर (JavaScript) है जिसके पास एक हाथ है — वो एक बार में एक प्लेट उठा सकता है (Call Stack)। अगर कोई dish oven में पकनी है (timer या network request), तो वो पकने तक बाकी orders लेना शुरू कर देता है। जब oven बीप करता है, dish serve होने की लाइन में लग जाती है। ज़रूरी orders (Microtasks, जैसे promises) हमेशा normal orders (Macrotasks, जैसे setTimeout) से पहले serve होते हैं।`,
+  why_en: `This is arguably the single most-asked "how does JS actually work" interview question because it explains *why* async code behaves the way it does — why your <code>console.log</code> after a <code>fetch</code> runs before the fetch resolves, and why UI stays responsive even while waiting on network calls. It shows you understand JS isn't magic — it's a well-defined runtime model.`,
+  why_hi: `ये शायद सबसे ज़्यादा पूछा जाने वाला "JS असल में कैसे काम करता है" वाला सवाल है क्योंकि ये बताता है कि async code उस तरह क्यों behave करता है — तुम्हारा <code>fetch</code> के बाद वाला <code>console.log</code> fetch resolve होने से पहले क्यों चलता है, और network calls का इंतज़ार करते हुए भी UI responsive क्यों रहती है। ये दिखाता है कि तुम्हें पता है JS जादू नहीं है — ये एक well-defined runtime model है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "JS is single-threaded — the call stack runs synchronous code first, then the event loop drains the entire microtask queue (promises), and only then picks the next macrotask (setTimeout/setInterval)."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "JS single-threaded है — पहले call stack synchronous code चलाता है, फिर event loop पूरी microtask queue (promises) खाली करता है, और तभी अगला macrotask (setTimeout/setInterval) उठाता है।"`,
+  detail_en: `
+  <p>JavaScript is single-threaded, so it uses this system to juggle async work without blocking:</p>
+  <ul>
+    <li><strong>Call Stack:</strong> where currently running function calls live (Last In, First Out).</li>
+    <li><strong>Web APIs:</strong> browser features (setTimeout, fetch, DOM events) that run in the background.</li>
+    <li><strong>Microtask Queue:</strong> Promise callbacks (<code>.then</code>), async/await — high priority.</li>
+    <li><strong>Macrotask Queue:</strong> setTimeout, setInterval, DOM events — lower priority.</li>
+    <li><strong>Event Loop:</strong> constantly checks — if the call stack is empty, run <em>all</em> pending microtasks first, then pick one macrotask.</li>
+  </ul>
+  `,
+  detail_hi: `
+  <p>JavaScript single-threaded है, इसलिए बिना block हुए async work manage करने के लिए ये system इस्तेमाल करता है:</p>
+  <ul>
+    <li><strong>Call Stack:</strong> जहाँ currently चल रहे function calls रहते हैं (Last In, First Out)।</li>
+    <li><strong>Web APIs:</strong> browser की features (setTimeout, fetch, DOM events) जो background में चलती हैं।</li>
+    <li><strong>Microtask Queue:</strong> Promise callbacks (<code>.then</code>), async/await — high priority।</li>
+    <li><strong>Macrotask Queue:</strong> setTimeout, setInterval, DOM events — कम priority।</li>
+    <li><strong>Event Loop:</strong> लगातार check करता रहता है — call stack खाली होने पर पहले सारी pending microtasks चलाओ, फिर एक macrotask लो।</li>
+  </ul>
+  `,
+  mistakes_en: ["Assuming <code>setTimeout(fn, 0)</code> runs immediately — it still waits for the call stack to clear and all microtasks to finish.", "Forgetting that a long chain of <code>.then()</code> calls (microtasks) can starve macrotasks like rendering or timers.", "Confusing the Event Loop with multithreading — JS is still single-threaded; only I/O is offloaded to the browser/Node."],
+  mistakes_hi: ["ये मान लेना कि <code>setTimeout(fn, 0)</code> तुरंत चलता है — ये अब भी call stack खाली होने और microtasks खत्म होने का इंतज़ार करता है।", "ये भूल जाना कि <code>.then()</code> calls (microtasks) की लंबी chain rendering या timers जैसे macrotasks को रोक सकती है।", "Event Loop को multithreading समझ लेना — JS अभी भी single-threaded है; सिर्फ I/O browser/Node को offload होता है।"],
+  key_en: ["JS is single-threaded", "Call stack runs sync code", "Microtasks (Promises) run before macrotasks", "Event loop bridges async work back in"],
+  key_hi: ["JS single-threaded है", "Call stack sync code चलाता है", "Microtasks (Promises) macrotasks से पहले चलते हैं", "Event loop async work को वापस जोड़ता है"]
+},
+{
+  q_en: "What are Promises? How does async/await work?",
+  q_hi: "Promises क्या हैं? async/await कैसे काम करता है?",
+  eli5_en: `A Promise is like ordering food at a restaurant. You get a receipt right away (the Promise), but the food isn't ready yet. Eventually the receipt turns into either "here's your food" (fulfilled) or "sorry, we're out" (rejected). <strong>async/await</strong> is a way of saying "wait here at the counter until the food is ready" instead of doing something else while you wait.`,
+  eli5_hi: `Promise ऐसा है जैसे restaurant में खाना order करना। तुम्हें तुरंत एक receipt मिल जाती है (Promise), पर खाना अभी तैयार नहीं। आखिर में receipt या तो "ये लो खाना" (fulfilled) बन जाती है या "sorry, खत्म हो गया" (rejected)। <strong>async/await</strong> ये कहने का तरीका है कि "counter पर तब तक रुको जब तक खाना तैयार न हो जाए।"`,
+  why_en: `Before Promises, async code was handled with nested callbacks ("callback hell") — deeply indented, hard-to-read, error-prone code. Promises and async/await standardized how we handle things like API calls, file reads, and timers, which is why virtually every modern JS/React codebase uses them constantly for data fetching.`,
+  why_hi: `Promises से पहले async code को nested callbacks ("callback hell") से handle किया जाता था — बहुत ज़्यादा indent, पढ़ने में मुश्किल, गलती-भरा code। Promises और async/await ने API calls, file reads, और timers जैसी चीज़ों को handle करने का तरीका standardize किया, इसलिए लगभग हर modern JS/React codebase इन्हें data fetching के लिए लगातार इस्तेमाल करता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A Promise represents a future value with three states — pending, fulfilled, rejected. async/await is syntactic sugar over promises that lets asynchronous code read like synchronous code, with try/catch for error handling."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Promise एक future value को represent करता है जिसकी तीन states होती हैं — pending, fulfilled, rejected। async/await promises के ऊपर syntactic sugar है जो asynchronous code को synchronous जैसा पढ़ने देता है, errors के लिए try/catch के साथ।"`,
+  detail_en: `
+  <p>A Promise is an object representing the <strong>eventual result</strong> of an async operation. It has 3 states: <strong>pending</strong>, <strong>fulfilled</strong>, <strong>rejected</strong>.</p>
+  <p><strong>async/await</strong> is syntax sugar over Promises — it makes async code look and read like normal synchronous code, and works cleanly with <code>try/catch</code> for error handling.</p>
+  <p>Running multiple promises in parallel with <code>Promise.all</code>:</p>
+  `,
+  detail_hi: `
+  <p>Promise एक object है जो किसी async operation के <strong>eventual result</strong> को represent करता है। इसकी 3 states होती हैं: <strong>pending</strong>, <strong>fulfilled</strong>, <strong>rejected</strong>।</p>
+  <p><strong>async/await</strong> Promises के ऊपर syntax sugar है — ये async code को normal synchronous code जैसा दिखाता है।</p>
+  <p>कई promises को parallel में चलाना <code>Promise.all</code> से:</p>
+  `,
+  mistakes_en: ["Forgetting to <code>await</code> a promise, causing code to run before the data is ready.", "Not wrapping <code>await</code> calls in try/catch, so errors crash silently or bubble up unexpectedly.", "Running independent async calls sequentially with multiple <code>await</code>s instead of parallelizing with <code>Promise.all</code>, wasting time."],
+  mistakes_hi: ["किसी promise को <code>await</code> करना भूल जाना, जिससे data तैयार होने से पहले ही code चल जाए।", "<code>await</code> calls को try/catch में न लपेटना, जिससे errors चुपचाप crash कर जाएँ या unexpectedly bubble up हों।", "Independent async calls को कई <code>await</code>s से sequentially चलाना, <code>Promise.all</code> से parallelize करने की बजाय, जिससे समय बर्बाद हो।"],
+  key_en: ["3 states: pending, fulfilled, rejected", "async/await = sugar over promises", "try/catch handles async errors", "Promise.all runs things in parallel"],
+  key_hi: ["3 states: pending, fulfilled, rejected", "async/await = promises के ऊपर sugar", "try/catch async errors handle करता है", "Promise.all चीज़ों को parallel में चलाता है"]
+},
+{
+  q_en: "What is the difference between call(), apply() and bind()?",
+  q_hi: "call(), apply() और bind() में क्या अंतर है?",
+  eli5_en: `Think of "this" as a name tag. <strong>call</strong> and <strong>apply</strong> let you slap a different name tag on someone and make them act right now. <strong>bind</strong> also gives them a new name tag, but doesn't make them act immediately — it just hands them a "to-do" note they can use later.`,
+  eli5_hi: `"this" को एक नाम की tag समझो। <strong>call</strong> और <strong>apply</strong> तुम्हें किसी पर दूसरी नाम tag लगाकर उसे अभी action करवाने देते हैं। <strong>bind</strong> भी नई tag देता है, लेकिन तुरंत action नहीं करवाता — बस एक note पकड़ा देता है जिसे बाद में इस्तेमाल किया जा सके।`,
+  why_en: `These methods matter because they're the low-level tools behind function borrowing (using one object's method on another), partial application, and fixing the classic "lost this" bug when passing methods around as callbacks. Even if you rarely use them directly today, understanding them proves you understand how <code>this</code> binding really works under the hood.`,
+  why_hi: `ये methods इसलिए ज़रूरी हैं क्योंकि ये function borrowing (एक object के method को दूसरे पर इस्तेमाल करना), partial application, और methods को callback की तरह pass करते समय आने वाले classic "lost this" bug को ठीक करने के पीछे के low-level tools हैं। भले ही आज तुम इन्हें कम इस्तेमाल करो, इन्हें समझना ये साबित करता है कि तुम्हें <code>this</code> binding की असली समझ है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "call and apply invoke a function immediately with a given 'this', differing only in how arguments are passed — list vs array. bind returns a new function with 'this' permanently fixed, to call later."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "call और apply function को तुरंत एक तय 'this' के साथ चलाते हैं, बस arguments देने का तरीका अलग है — list बनाम array। bind एक नया function return करता है जिसमें 'this' हमेशा के लिए fix हो जाता है, बाद में call करने के लिए।"`,
+  detail_en: `
+  <p>All three let you explicitly control what <code>this</code> refers to inside a function.</p>
+  <ul>
+    <li><strong>call(thisArg, arg1, arg2...)</strong> — invokes the function immediately, arguments passed one by one.</li>
+    <li><strong>apply(thisArg, [args])</strong> — same as call, but arguments are passed as an array.</li>
+    <li><strong>bind(thisArg)</strong> — doesn't call the function immediately; it returns a <strong>new function</strong> with <code>this</code> permanently locked in.</li>
+  </ul>
+  <p>A handy way to remember: <strong>a</strong>pply takes an <strong>a</strong>rray of args.</p>
+  `,
+  detail_hi: `
+  <p>तीनों तुम्हें ये explicitly control करने देते हैं कि function के अंदर <code>this</code> किसे point करेगा।</p>
+  <ul>
+    <li><strong>call(thisArg, arg1, arg2...)</strong> — function को तुरंत invoke करता है।</li>
+    <li><strong>apply(thisArg, [args])</strong> — call जैसा ही, बस arguments array के रूप में pass होते हैं।</li>
+    <li><strong>bind(thisArg)</strong> — तुरंत call नहीं करता; एक <strong>नया function</strong> return करता है जिसमें <code>this</code> permanently lock हो जाता है।</li>
+  </ul>
+  <p>याद रखने का तरीका: <strong>a</strong>pply, <strong>a</strong>rray of args लेता है।</p>
+  `,
+  mistakes_en: ["Mixing up call and apply's argument formats (comma-separated vs array).", "Calling <code>bind()</code> and expecting it to run the function right away — it only returns a new function.", "Repeatedly calling <code>.bind()</code> inside a render function in React, creating a brand new function every render and breaking memoization."],
+  mistakes_hi: ["call और apply के argument formats को मिला देना (comma-separated बनाम array)।", "<code>bind()</code> call करके ये उम्मीद करना कि वो तुरंत function चला देगा — ये सिर्फ नया function return करता है।", "React में render function के अंदर बार-बार <code>.bind()</code> call करना, जिससे हर render पर नया function बने और memoization टूट जाए।"],
+  key_en: ["call: args one by one", "apply: args as array", "bind: returns new function, doesn't call it", "All three set 'this' explicitly"],
+  key_hi: ["call: args एक-एक करके", "apply: args array में", "bind: नया function return करता है, call नहीं करता", "तीनों 'this' explicitly set करते हैं"]
+},
+{
+  q_en: "What is a prototype and prototypal inheritance?",
+  q_hi: "Prototype और prototypal inheritance क्या है?",
+  eli5_en: `Imagine every kid has a big sibling they can ask for help. If you don't know something, you ask your big sibling. If they don't know either, they ask <em>their</em> big sibling. That chain of "ask the next person up" is exactly how objects in JavaScript find properties they don't have themselves.`,
+  eli5_hi: `सोचो हर बच्चे का एक बड़ा भाई-बहन है जिससे वो मदद माँग सकता है। अगर तुम्हें कुछ नहीं आता, तो बड़े भाई-बहन से पूछते हो। अगर उन्हें भी नहीं पता, तो वो <em>अपने</em> बड़े भाई-बहन से पूछते हैं। यही chain JavaScript में objects के properties ढूंढने का तरीका है।`,
+  why_en: `Prototypes are the actual mechanism behind inheritance in JavaScript — there are no "real" classes under the hood, even with ES6 <code>class</code> syntax. Understanding prototypes helps you debug weird property lookup behavior, understand memory efficiency (shared methods live once on the prototype, not on every instance), and answer "how does class really work in JS" confidently.`,
+  why_hi: `Prototypes JavaScript में inheritance के पीछे का असली mechanism हैं — ES6 <code>class</code> syntax के बावजूद under the hood कोई "असली" classes नहीं होतीं। Prototypes समझना अजीब property lookup behavior debug करने, memory efficiency समझने (shared methods prototype पर एक बार रहते हैं, हर instance पर नहीं), और "JS में class असल में कैसे काम करता है" के सवाल का आत्मविश्वास से जवाब देने में मदद करता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Every JS object has an internal link to a prototype object. When you access a property, JS walks up this prototype chain until it finds it or reaches null — that's how inheritance works without classes."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "हर JS object का एक internal link होता है prototype object से। जब property access करते हो, JS इस prototype chain को ऊपर तक चलता है जब तक property मिले या null आए — बिना classes के inheritance ऐसे ही काम करता है।"`,
+  detail_en: `
+  <p>Every object in JavaScript has a hidden link to another object called its <strong>prototype</strong>. When you access a property that doesn't exist directly on the object, JavaScript walks up the <strong>prototype chain</strong> looking for it.</p>
+  <p>ES6 <code>class</code> syntax is just cleaner sugar built on top of this same prototype system — it doesn't create a different inheritance model, just a nicer way to write it.</p>
+  `,
+  detail_hi: `
+  <p>JavaScript में हर object का एक hidden link होता है किसी दूसरे object से, जिसे उसका <strong>prototype</strong> कहते हैं। जब तुम कोई ऐसी property access करते हो जो object पर सीधे मौजूद नहीं है, तो JavaScript उसे ढूंढने के लिए <strong>prototype chain</strong> में ऊपर जाता है।</p>
+  <p>ES6 <code>class</code> syntax बस इसी prototype system के ऊपर बना एक साफ-सुथरा syntax है — ये कोई अलग inheritance model नहीं बनाता।</p>
+  `,
+  mistakes_en: ["Defining methods inside the constructor instead of on the prototype, wasting memory by duplicating the function on every instance.", "Confusing <code>__proto__</code> (the actual link) with <code>prototype</code> (a property on constructor functions used to build that link).", "Thinking ES6 classes are fundamentally different from prototypes — they're just syntax sugar."],
+  mistakes_hi: ["Methods को prototype पर लिखने की बजाय constructor के अंदर define करना, जिससे हर instance पर function duplicate होकर memory बर्बाद हो।", "<code>__proto__</code> (असली link) को <code>prototype</code> (constructor functions पर मौजूद property जो वो link बनाती है) से confuse करना।", "ये सोचना कि ES6 classes prototypes से बिल्कुल अलग हैं — ये सिर्फ syntax sugar हैं।"],
+  key_en: ["Every object has a hidden prototype link", "Lookups walk up the chain", "Shared methods live on the prototype", "class = sugar over prototypes"],
+  key_hi: ["हर object का hidden prototype link होता है", "Lookups chain में ऊपर जाते हैं", "Shared methods prototype पर रहते हैं", "class = prototypes के ऊपर sugar"]
+},
+{
+  q_en: "What are Higher Order Functions?",
+  q_hi: "Higher Order Functions क्या होते हैं?",
+  eli5_en: `A Higher Order Function is like a manager. A manager doesn't do the work themselves — they hand a task (another function) to someone else to do it, or they hand you a brand new task when you finish.`,
+  eli5_hi: `Higher Order Function एक manager की तरह है। Manager खुद काम नहीं करता — वो किसी task (एक और function) को किसी और को करने के लिए दे देता है, या तुम्हारा काम खत्म होने पर एक बिल्कुल नया task पकड़ा देता है।`,
+  why_en: `HOFs are the foundation of functional programming in JS, and array methods built on them (<code>map</code>, <code>filter</code>, <code>reduce</code>) are used in essentially every React codebase for rendering lists and transforming data. Interviewers check this to see if you write declarative, composable code instead of manual loops with mutable state.`,
+  why_hi: `HOFs JS में functional programming की नींव हैं, और इन पर बने array methods (<code>map</code>, <code>filter</code>, <code>reduce</code>) लगभग हर React codebase में lists render करने और data transform करने के लिए इस्तेमाल होते हैं। Interviewers ये check करते हैं कि क्या तुम declarative, composable code लिखते हो या mutable state के साथ manual loops।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A higher order function either accepts a function as an argument, returns a function, or both — map, filter, and reduce are classic built-in examples."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Higher order function या तो किसी function को argument की तरह लेता है, या function return करता है, या दोनों — map, filter, reduce इसके built-in उदाहरण हैं।"`,
+  detail_en: `
+  <p>A function that <strong>takes another function as an argument</strong>, or <strong>returns a function</strong>, is called a Higher Order Function (HOF).</p>
+  <p>Common examples: <code>map()</code>, <code>filter()</code>, <code>reduce()</code>, <code>setTimeout()</code>.</p>
+  `,
+  detail_hi: `
+  <p>ऐसा function जो <strong>दूसरे function को argument की तरह लेता है</strong>, या <strong>एक function return करता है</strong>, उसे Higher Order Function (HOF) कहते हैं।</p>
+  <p>आम examples: <code>map()</code>, <code>filter()</code>, <code>reduce()</code>, <code>setTimeout()</code>।</p>
+  `,
+  mistakes_en: ["Using <code>forEach</code> when you actually need the returned array from <code>map</code>.", "Mutating the original array inside a <code>map</code>/<code>filter</code> callback instead of returning new values.", "Chaining too many array methods on huge datasets, hurting performance — sometimes a single loop is more efficient."],
+  mistakes_hi: ["<code>forEach</code> इस्तेमाल करना जब actually तुम्हें <code>map</code> से मिलने वाला array चाहिए।", "<code>map</code>/<code>filter</code> callback के अंदर original array को mutate करना, नई values return करने की बजाय।", "बड़े datasets पर बहुत सारे array methods chain करना, जिससे performance खराब हो — कभी-कभी एक single loop ज़्यादा efficient होता है।"],
+  key_en: ["Takes fn as arg OR returns a fn", "map/filter/reduce are HOFs", "Enables functional, declarative code", "Foundation of composition"],
+  key_hi: ["fn को argument लेता है या fn return करता है", "map/filter/reduce HOFs हैं", "Functional, declarative code enable करता है", "Composition की नींव"]
+},
+{
+  q_en: "What is the difference between debounce and throttle?",
+  q_hi: "Debounce और throttle में क्या अंतर है?",
+  eli5_en: `Debounce is like an elevator door — it waits until everyone stops pushing the button for a moment before it finally closes. Throttle is like a water tap set to drip once every 5 seconds no matter how hard you keep turning it.`,
+  eli5_hi: `Debounce एक elevator के दरवाज़े जैसा है — वो तब तक इंतज़ार करता है जब तक हर कोई थोड़ी देर बटन दबाना बंद न कर दे। Throttle एक ऐसे नल जैसा है जो हर 5 सेकंड में एक बार टपकने के लिए सेट है, चाहे तुम कितना भी घुमाओ।`,
+  why_en: `Without these techniques, a search input can fire an API call on every keystroke (wasteful and can overwhelm your backend), or a scroll handler can run hundreds of times per second (janky, battery-draining UI). These are real performance patterns used constantly in production apps, and interviewers often ask you to implement one from scratch.`,
+  why_hi: `इन techniques के बिना, एक search input हर keystroke पर API call भेज सकता है (fizul और backend पर बोझ), या scroll handler हर second सैकड़ों बार चल सकता है (janky, battery खाने वाली UI)। ये real performance patterns हैं जो production apps में लगातार इस्तेमाल होते हैं, और interviewers अक्सर इन्हें scratch से implement करने के लिए कहते हैं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Debounce delays execution until a pause in events happens — good for search-as-you-type. Throttle guarantees a function runs at most once every fixed interval — good for scroll or resize handlers."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Debounce तब चलता है जब events में एक pause आ जाए — search-as-you-type के लिए अच्छा है। Throttle guarantee करता है कि function एक fixed interval में सिर्फ एक बार चले — scroll या resize handlers के लिए अच्छा है।"`,
+  detail_en: `
+  <p>Both techniques <strong>rate-limit</strong> how often a function runs, often used for search inputs, scroll, or resize events.</p>
+  <p><strong>Debounce:</strong> The function only runs after events <strong>stop</strong> firing for a set amount of time. Every new event resets the timer. Great for search-as-you-type.</p>
+  <p><strong>Throttle:</strong> The function runs <strong>at most once</strong> in a fixed time window, no matter how many times the event fires. Great for scroll or resize handlers.</p>
+  `,
+  detail_hi: `
+  <p>दोनों techniques किसी function के चलने की rate को <strong>limit</strong> करती हैं, अक्सर search input, scroll, या resize events के लिए इस्तेमाल होती हैं।</p>
+  <p><strong>Debounce:</strong> function तभी चलेगा जब events कुछ समय के लिए <strong>रुक</strong> जाएँ। हर नया event timer को reset कर देता है।</p>
+  <p><strong>Throttle:</strong> function एक तय समय के अंदर <strong>ज़्यादा से ज़्यादा एक बार</strong> चलता है।</p>
+  `,
+  mistakes_en: ["Using debounce for scroll handlers where you actually need periodic updates while scrolling (throttle fits better).", "Forgetting to clear the timer on component unmount in React, causing memory leaks or state updates on unmounted components.", "Setting the delay too high, making the UI feel unresponsive."],
+  mistakes_hi: ["Scroll handlers के लिए debounce इस्तेमाल करना जहाँ actually scroll करते समय periodic updates चाहिए (throttle बेहतर fit होता है)।", "React में component unmount पर timer clear करना भूल जाना, जिससे memory leaks या unmounted components पर state updates हों।", "Delay बहुत ज़्यादा रखना, जिससे UI unresponsive महसूस हो।"],
+  key_en: ["Debounce = wait for pause", "Throttle = fixed rate limit", "Debounce for search inputs", "Throttle for scroll/resize"],
+  key_hi: ["Debounce = रुकने का इंतज़ार", "Throttle = fixed rate limit", "Debounce search inputs के लिए", "Throttle scroll/resize के लिए"]
+},
+{
+  q_en: "What is the difference between deep copy and shallow copy?",
+  q_hi: "Deep copy और shallow copy में क्या अंतर है?",
+  eli5_en: `A shallow copy is like photocopying the cover of a folder but the papers inside are still the same physical pages — scribble on a page and it changes both folders. A deep copy is like photocopying every single page too, so the two folders are completely independent.`,
+  eli5_hi: `Shallow copy ऐसी है जैसे किसी folder का सिर्फ cover फोटोकॉपी कर दिया, लेकिन अंदर के पन्ने अभी भी वही हैं — किसी पन्ने पर लिखो तो दोनों folders बदल जाते हैं। Deep copy में हर पन्ना अलग से फोटोकॉपी होता है, इसलिए दोनों folders पूरी तरह independent हो जाते हैं।`,
+  why_en: `This distinction causes some of the most confusing bugs in React specifically — updating nested state incorrectly (mutating instead of creating a new object) is a top reason components silently fail to re-render, since React compares references, not deep content.`,
+  why_hi: `ये फर्क React में सबसे confusing bugs में से एक का कारण बनता है — nested state को गलत तरीके से update करना (नया object बनाने की बजाय mutate करना) एक बड़ी वजह है कि components चुपचाप re-render नहीं होते, क्योंकि React references compare करता है, deep content नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A shallow copy duplicates only the top level — nested objects are still shared by reference. A deep copy recursively clones every nested level, so the two objects are fully independent."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Shallow copy सिर्फ top level को duplicate करती है — nested objects reference से अभी भी shared रहते हैं। Deep copy हर nested level को recursively clone करती है, तो दोनों objects पूरी तरह independent हो जाते हैं।"`,
+  detail_en: `
+  <p>A <strong>shallow copy</strong> only copies top-level properties. If the object contains a nested object or array, only its <strong>reference</strong> gets copied, not the actual data — so changing the nested value affects the original too.</p>
+  <p>A <strong>deep copy</strong> copies every nested level into completely new memory — there's no connection back to the original.</p>
+  <p>This is exactly why React state updates for nested objects must rebuild every affected level:</p>
+  `,
+  detail_hi: `
+  <p><strong>Shallow copy</strong> सिर्फ top-level properties को copy करता है। अगर object के अंदर nested object या array है, तो सिर्फ उसका <strong>reference</strong> copy होता है — इसलिए nested value बदलने पर original भी बदल जाता है।</p>
+  <p><strong>Deep copy</strong> हर nested level को बिल्कुल नई memory में copy करता है — original से कोई connection नहीं रहता।</p>
+  <p>यही वजह है कि React में nested object state update करते समय हर affected level को दोबारा बनाना पड़ता है:</p>
+  `,
+  mistakes_en: ["Using <code>{...obj}</code> and assuming nested objects are also safely copied.", "Using <code>JSON.parse(JSON.stringify())</code> for deep copying objects that contain functions, dates, or undefined — these get silently lost or corrupted.", "Directly mutating nested state in React instead of rebuilding it immutably, causing missed re-renders."],
+  mistakes_hi: ["<code>{...obj}</code> इस्तेमाल करना और ये मान लेना कि nested objects भी सुरक्षित रूप से copy हो गए।", "Functions, dates, या undefined रखने वाले objects के लिए <code>JSON.parse(JSON.stringify())</code> इस्तेमाल करना — ये चुपचाप खो जाते हैं या corrupt हो जाते हैं।", "React में nested state को immutably rebuild करने की बजाय directly mutate करना, जिससे re-renders miss हो जाएँ।"],
+  key_en: ["Shallow = copies references only", "Deep = fully independent copy", "structuredClone() for deep copy", "React needs new references to re-render"],
+  key_hi: ["Shallow = सिर्फ references copy होते हैं", "Deep = पूरी तरह independent copy", "Deep copy के लिए structuredClone()", "React को re-render के लिए नए references चाहिए"]
+},
+{
+  q_en: "What is event bubbling, capturing, and delegation?",
+  q_hi: "Event bubbling, capturing और delegation क्या हैं?",
+  eli5_en: `Imagine you whisper a secret in a small room. <strong>Bubbling</strong> is like the secret travelling from you, to the room, to the house, to the whole street. <strong>Capturing</strong> is the opposite: it travels inward from the street down to you first. <strong>Delegation</strong> is like putting one smart guard at the front door instead of hiring a guard for every single room.`,
+  eli5_hi: `सोचो तुम एक छोटे कमरे में कोई राज़ फुसफुसाते हो। <strong>Bubbling</strong> ऐसी है जैसे वो राज़ तुमसे, कमरे तक, घर तक, फिर पूरी गली तक फैल जाए। <strong>Capturing</strong> इसका उल्टा है। <strong>Delegation</strong> हर कमरे के लिए गार्ड रखने की बजाय सामने के दरवाज़े पर एक ही समझदार गार्ड रखने जैसा है।`,
+  why_en: `Delegation is a widely-used real-world performance pattern — think of a table with thousands of rows: attaching a click handler to each row would be wasteful, but one handler on the table itself handles them all efficiently, and automatically covers rows added later dynamically.`,
+  why_hi: `Delegation एक व्यापक रूप से इस्तेमाल होने वाला real-world performance pattern है — सोचो हज़ारों rows वाली table: हर row पर click handler लगाना fizul होगा, पर table पर एक ही handler सबको efficiently handle कर देता है, और बाद में dynamically add हुई rows को भी अपने आप cover कर लेता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Bubbling means an event fires on the target and then travels up through its ancestors; capturing is the opposite, top-down. Delegation exploits bubbling by attaching one listener on a parent instead of many on children."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Bubbling में event target पर fire होकर उसके ancestors तक ऊपर travel करता है; capturing इसका उल्टा है, top-down। Delegation bubbling का फ़ायदा उठाकर बच्चों पर कई listeners लगाने की बजाय parent पर एक ही listener लगाता है।"`,
+  detail_en: `
+  <p><strong>Event Bubbling:</strong> When an event fires on an element, it first triggers on that element, then on its parent, then grandparent, and so on — "bubbling up" the DOM tree.</p>
+  <p><strong>Event Capturing:</strong> The opposite — the event travels from the top (document) down to the target element first. Pass <code>true</code> as the third argument to <code>addEventListener</code> to use this phase.</p>
+  <p><strong>Event Delegation:</strong> A powerful pattern where instead of attaching a listener to every child element, you attach <strong>one listener to the parent</strong> and use bubbling plus <code>event.target</code> to figure out which child was actually clicked.</p>
+  <div class="tip"><b>Benefit:</b> Better performance (fewer listeners) and it automatically works for elements added dynamically later.</div>
+  `,
+  detail_hi: `
+  <p><strong>Event Bubbling:</strong> जब किसी element पर event fire होता है, तो पहले उसी element पर trigger होता है, फिर parent पर — DOM tree में ऊपर की तरफ "bubble up" होता है।</p>
+  <p><strong>Event Capturing:</strong> इसका उल्टा — event top (document) से शुरू होकर target element तक नीचे जाता है।</p>
+  <p><strong>Event Delegation:</strong> हर child पर listener लगाने की बजाय, <strong>parent पर एक ही listener</strong> लगाकर bubbling और <code>event.target</code> से पता लगाना कि कौन सा child click हुआ।</p>
+  <div class="tip"><b>फ़ायदा:</b> बेहतर performance और dynamically add हुए elements पर भी अपने आप काम करता है।</div>
+  `,
+  mistakes_en: ["Forgetting to call <code>event.stopPropagation()</code> when you specifically want to prevent bubbling, causing unwanted parent handlers to fire too.", "Attaching individual listeners to hundreds of list items instead of using delegation, hurting performance.", "Checking <code>e.target</code> without verifying the tag/class, causing the handler to misfire on nested elements like an icon inside a button."],
+  mistakes_hi: ["जब specifically bubbling रोकनी हो तब <code>event.stopPropagation()</code> call करना भूल जाना, जिससे अनचाहे parent handlers भी चल जाएँ।", "सैकड़ों list items पर individual listeners लगाना delegation इस्तेमाल करने की बजाय, जिससे performance खराब हो।", "<code>e.target</code> को tag/class verify किए बिना check करना, जिससे handler nested elements (जैसे button के अंदर icon) पर गलत तरीके से चल जाए।"],
+  key_en: ["Bubbling: target → up to ancestors", "Capturing: ancestors → down to target", "Delegation: one listener on parent", "Delegation improves performance"],
+  key_hi: ["Bubbling: target → ऊपर ancestors तक", "Capturing: ancestors → नीचे target तक", "Delegation: parent पर एक listener", "Delegation performance बेहतर करता है"]
+},
+{
+  q_en: "What is currying? Give an example.",
+  q_hi: "Currying क्या है? एक उदाहरण दो।",
+  eli5_en: `Imagine a vending machine that, instead of asking for all your coins at once, asks for one coin, then gives you a new machine that asks for the next coin, and so on — until you've put in enough, and then it finally gives you the snack.`,
+  eli5_hi: `सोचो एक vending machine है जो एक साथ सारे सिक्के माँगने की बजाय, पहले एक सिक्का माँगती है, फिर अगला सिक्का माँगने वाली नई मशीन देती है, और ऐसे चलता रहता है — जब तक काफी सिक्के डल न जाएँ, फिर snack दे देती है।`,
+  why_en: `Currying isn't just a party trick — it's the mechanism behind partial application, which lets you create specialized, reusable functions from general ones (like turning a generic <code>logger(level, message)</code> into a pre-configured <code>errorLogger(message)</code>). It's also foundational to functional programming libraries and appears in real interview coding rounds.`,
+  why_hi: `Currying सिर्फ एक trick नहीं है — ये partial application के पीछे का mechanism है, जो general functions से specialized, reusable functions बनाने देता है (जैसे generic <code>logger(level, message)</code> से एक pre-configured <code>errorLogger(message)</code> बनाना)। ये functional programming libraries की नींव भी है और असली interview coding rounds में आता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Currying transforms a function that takes multiple arguments into a sequence of functions that each take one argument — useful for creating reusable, pre-configured functions."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Currying एक multi-argument function को functions की sequence में बदल देता है जहाँ हर एक सिर्फ एक argument लेता है — reusable, pre-configured functions बनाने के लिए useful है।"`,
+  detail_en: `
+  <p>Currying is a technique where a function that takes multiple arguments is transformed into a <strong>chain of functions</strong>, each taking one argument at a time.</p>
+  `,
+  detail_hi: `
+  <p>Currying एक technique है जिसमें कई arguments लेने वाले function को एक <strong>chain of functions</strong> में बदल दिया जाता है, जहाँ हर function एक बार में एक argument लेता है।</p>
+  `,
+  mistakes_en: ["Confusing currying (always one argument per step) with simple partial application (any number of arguments per step).", "Over-engineering simple functions with unnecessary currying, hurting readability.", "Forgetting that each curried function call must return another function until the final argument is supplied."],
+  mistakes_hi: ["Currying (हमेशा एक argument per step) को simple partial application (कितने भी arguments per step) से confuse करना।", "Simple functions को बेवजह currying से over-engineer करना, readability खराब करना।", "ये भूल जाना कि हर curried function call को अगला function return करना ज़रूरी है जब तक आखिरी argument न मिल जाए।"],
+  key_en: ["Breaks multi-arg fn into single-arg chain", "Uses closures internally", "Enables partial application", "add(1)(2)(3) pattern"],
+  key_hi: ["Multi-arg fn को single-arg chain में तोड़ता है", "Internally closures इस्तेमाल करता है", "Partial application enable करता है", "add(1)(2)(3) pattern"]
+},
+{
+  q_en: "What is the difference between localStorage, sessionStorage and cookies?",
+  q_hi: "localStorage, sessionStorage और cookies में क्या अंतर है?",
+  eli5_en: `localStorage is like writing something on your bedroom wall in permanent marker — it stays until you erase it. sessionStorage is like writing on a whiteboard that gets wiped clean the moment you leave the room. A cookie is like a small note you hand to a mail carrier every single time they visit.`,
+  eli5_hi: `localStorage ऐसा है जैसे तुम अपने कमरे की दीवार पर permanent marker से कुछ लिख दो — वो तब तक रहता है जब तक तुम खुद न मिटाओ। sessionStorage ऐसा है जैसे whiteboard पर लिखना जो कमरे से निकलते ही मिट जाता है। Cookie एक छोटी note जैसी है जो हर बार postman को देते हो।`,
+  why_en: `Choosing the right storage mechanism is a real architecture decision: auth tokens, theme preferences, cart items, and analytics data all have different lifetime and security needs. Getting this wrong can create security holes (like storing sensitive tokens in plain localStorage, vulnerable to XSS) or bad UX (losing cart data on refresh).`,
+  why_hi: `सही storage mechanism चुनना एक असली architecture decision है: auth tokens, theme preferences, cart items, और analytics data सबकी lifetime और security ज़रूरतें अलग होती हैं। इसे गलत चुनने से security holes बन सकते हैं (जैसे sensitive tokens को plain localStorage में रखना, जो XSS के लिए vulnerable है) या bad UX (refresh पर cart data खो जाना)।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "localStorage persists with no expiry, sessionStorage clears when the tab closes, and cookies are small, sent with every HTTP request, and can carry an expiry — that's why cookies are used for auth tokens the server needs to read."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "localStorage बिना expiry के persist रहता है, sessionStorage tab बंद होते ही clear हो जाता है, और cookies छोटे होते हैं, हर HTTP request के साथ जाते हैं, और expiry रख सकते हैं — इसीलिए auth tokens के लिए cookies इस्तेमाल होते हैं जो server को पढ़ने होते हैं।"`,
+  detail_en: `
+  <ul>
+    <li><strong>localStorage:</strong> Data is stored <strong>permanently</strong> in the browser until manually cleared. Closing the tab or browser doesn't remove it. Storage limit is roughly 5-10MB.</li>
+    <li><strong>sessionStorage:</strong> Data only lives for that one tab — closing the tab deletes it.</li>
+    <li><strong>Cookies:</strong> Store small amounts of data (~4KB) and are automatically sent to the server with every HTTP request. They can have an expiry date, and are commonly used for authentication/session management.</li>
+  </ul>
+  <div class="tip"><b>Interview tip:</b> Since cookies are sent to the server automatically, HttpOnly cookies are safer for sensitive auth tokens because they can't be read by JavaScript (protects against XSS).</div>
+  `,
+  detail_hi: `
+  <ul>
+    <li><strong>localStorage:</strong> Data browser में <strong>permanently</strong> store रहता है जब तक manually clear न किया जाए। Storage limit लगभग 5-10MB होती है।</li>
+    <li><strong>sessionStorage:</strong> Data सिर्फ उसी tab के लिए रहता है — tab बंद करते ही delete हो जाता है।</li>
+    <li><strong>Cookies:</strong> थोड़ा सा data (~4KB) store करती हैं और हर HTTP request के साथ अपने आप server को भेज दी जाती हैं।</li>
+  </ul>
+  <div class="tip"><b>Interview tip:</b> Sensitive auth tokens के लिए HttpOnly cookies ज़्यादा सुरक्षित होती हैं क्योंकि इन्हें JavaScript से पढ़ा नहीं जा सकता (XSS से बचाव)।</div>
+  `,
+  mistakes_en: ["Storing sensitive auth tokens (like JWTs) in plain localStorage, which is fully readable by any injected script (XSS risk).", "Expecting sessionStorage to persist data across browser tabs — each tab gets its own isolated storage.", "Forgetting that cookies add overhead to every single HTTP request since they're sent automatically."],
+  mistakes_hi: ["Sensitive auth tokens (जैसे JWTs) को plain localStorage में रखना, जिसे कोई भी injected script पूरी तरह पढ़ सकता है (XSS risk)।", "sessionStorage से ये उम्मीद रखना कि data browser tabs के बीच persist रहेगा — हर tab की अपनी अलग storage होती है।", "ये भूल जाना कि cookies हर HTTP request में overhead जोड़ती हैं क्योंकि वो अपने आप भेजी जाती हैं।"],
+  key_en: ["localStorage: permanent, ~5-10MB", "sessionStorage: per-tab, cleared on close", "Cookies: ~4KB, sent with every request", "HttpOnly cookies protect against XSS"],
+  key_hi: ["localStorage: permanent, ~5-10MB", "sessionStorage: per-tab, बंद होने पर clear", "Cookies: ~4KB, हर request के साथ भेजी जाती हैं", "HttpOnly cookies XSS से बचाती हैं"]
+},
+{
+  q_en: "What is the difference between map(), forEach(), filter() and reduce()?",
+  q_hi: "map(), forEach(), filter() और reduce() में क्या अंतर है?",
+  eli5_en: `Imagine a row of kids. <strong>forEach</strong> is like just waving at each kid — nothing comes back to you. <strong>map</strong> is like giving each kid a costume and getting a whole new lineup back. <strong>filter</strong> is like only keeping the kids wearing red shirts. <strong>reduce</strong> is like squishing the whole line into one single answer.`,
+  eli5_hi: `सोचो बच्चों की एक line है। <strong>forEach</strong> बस हर बच्चे को हाथ हिलाने जैसा है — कुछ वापस नहीं मिलता। <strong>map</strong> हर बच्चे को costume पहनाकर नई lineup बनाने जैसा है। <strong>filter</strong> सिर्फ लाल shirt वाले बच्चों को रखने जैसा है। <strong>reduce</strong> पूरी line को एक जवाब में समेटने जैसा है।`,
+  why_en: `These four methods cover 90% of everyday data transformation in JS and React — rendering filtered lists, computing totals, transforming API responses into UI-ready shapes. Picking the wrong one (like using forEach when you need a new array) is a very common junior-developer mistake interviewers watch for.`,
+  why_hi: `ये चार methods JS और React में रोज़मर्रा के data transformation का 90% हिस्सा cover करते हैं — filtered lists render करना, totals निकालना, API responses को UI-ready shape में बदलना। गलत method चुनना (जैसे forEach इस्तेमाल करना जब नया array चाहिए) एक बहुत आम junior-developer गलती है जिसे interviewers देखते हैं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "forEach just iterates with no return value. map transforms each item into a new array. filter keeps items matching a condition. reduce accumulates all items into a single value — a sum, object, or anything."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "forEach बस iterate करता है, कुछ return नहीं करता। map हर item को transform करके नया array देता है। filter condition पूरी करने वाले items रखता है। reduce सारे items को एक ही value में जोड़ देता है — sum, object, कुछ भी।"`,
+  detail_en: `
+  <ul>
+    <li><strong>forEach():</strong> Runs a function on each element — <strong>returns nothing</strong> (undefined).</li>
+    <li><strong>map():</strong> Transforms each element and returns a <strong>brand new array</strong> of the same length.</li>
+    <li><strong>filter():</strong> Selects elements based on a condition and returns a <strong>new (equal or smaller) array</strong>.</li>
+    <li><strong>reduce():</strong> Collapses the whole array into a <strong>single value</strong> (a sum, an object, a string — anything).</li>
+  </ul>
+  `,
+  detail_hi: `
+  <ul>
+    <li><strong>forEach():</strong> हर element पर function चलाता है — <strong>कुछ return नहीं करता</strong>।</li>
+    <li><strong>map():</strong> हर element को transform करके same length का <strong>नया array</strong> return करता है।</li>
+    <li><strong>filter():</strong> condition के आधार पर elements select करके <strong>नया array</strong> return करता है।</li>
+    <li><strong>reduce():</strong> पूरे array को <strong>single value</strong> में समेट देता है।</li>
+  </ul>
+  `,
+  mistakes_en: ["Using <code>forEach</code> and trying to capture a return value — it's always undefined.", "Chaining <code>.filter().map()</code> when a single <code>.reduce()</code> would avoid an extra array pass.", "Forgetting the initial value in <code>reduce()</code>, which can cause unexpected behavior on empty arrays."],
+  mistakes_hi: ["<code>forEach</code> इस्तेमाल करके return value पकड़ने की कोशिश करना — ये हमेशा undefined होता है।", "<code>.filter().map()</code> chain करना जहाँ एक <code>.reduce()</code> से extra array pass बच सकता था।", "<code>reduce()</code> में initial value भूल जाना, जिससे empty arrays पर unexpected behavior आ सकता है।"],
+  key_en: ["forEach: no return value", "map: same-length new array", "filter: subset array", "reduce: single collapsed value"],
+  key_hi: ["forEach: कोई return value नहीं", "map: same-length नया array", "filter: subset array", "reduce: एक collapsed value"]
+},
+{
+  q_en: "What is the difference between arrow functions and normal functions?",
+  q_hi: "Arrow functions और normal functions में क्या अंतर है?",
+  eli5_en: `A normal function is like a kid who decides on the spot who they're going to imitate depending on who's watching. An arrow function is like a kid who always acts exactly like their parent, no matter who's in the room.`,
+  eli5_hi: `एक normal function उस बच्चे जैसा है जो तुरंत तय करता है कि किसकी नकल करनी है, इस पर कि कौन देख रहा है। Arrow function उस बच्चे जैसा है जो हमेशा बिल्कुल अपने parent जैसा act करता है, चाहे कमरे में कोई भी हो।`,
+  why_en: `This comes up constantly in React — arrow functions are the default choice for event handlers and callbacks specifically because they inherit <code>this</code>/scope correctly, avoiding the classic "undefined this" bugs. Knowing exactly when NOT to use arrow functions (like object methods or constructors) shows real depth, not just memorized syntax preference.`,
+  why_hi: `ये React में लगातार आता है — arrow functions event handlers और callbacks के लिए default choice हैं खासकर इसलिए क्योंकि ये <code>this</code>/scope को सही तरीके से inherit करते हैं, classic "undefined this" bugs से बचाते हुए। ठीक-ठीक जानना कि कब arrow functions इस्तेमाल नहीं करने चाहिए (जैसे object methods या constructors), सिर्फ याद की हुई syntax पसंद नहीं बल्कि असली गहराई दिखाता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Arrow functions don't have their own this, arguments, or prototype — they inherit this lexically from the enclosing scope, which is why they can't be used as constructors."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Arrow functions का अपना this, arguments या prototype नहीं होता — वो lexically enclosing scope से this लेते हैं, इसीलिए इन्हें constructor की तरह इस्तेमाल नहीं कर सकते।"`,
+  detail_en: `
+  <ul>
+    <li>Arrow functions <strong>don't have their own <code>this</code></strong> — they borrow it from the surrounding lexical scope. Normal functions decide <code>this</code> at call-time.</li>
+    <li>Arrow functions <strong>can't be used as constructors</strong> (using <code>new</code> with one throws an error).</li>
+    <li>Arrow functions don't have their own <strong><code>arguments</code></strong> object.</li>
+    <li>Arrow functions are <strong>not hoisted</strong> like function declarations — being const/let, they live in the TDZ.</li>
+  </ul>
+  `,
+  detail_hi: `
+  <ul>
+    <li>Arrow functions का <strong>अपना कोई <code>this</code> नहीं होता</strong> — ये surrounding lexical scope से उधार लेते हैं।</li>
+    <li>Arrow functions को <strong>constructor की तरह इस्तेमाल नहीं कर सकते</strong>।</li>
+    <li>Arrow functions का अपना <strong><code>arguments</code></strong> object नहीं होता।</li>
+    <li>Arrow functions function declarations जैसे <strong>hoist नहीं होते</strong>।</li>
+  </ul>
+  `,
+  mistakes_en: ["Using an arrow function for an object method that needs <code>this</code> to refer to the object.", "Trying to use an arrow function as a constructor with <code>new</code>.", "Using a regular function inside a class component or old-style callback where lexical <code>this</code> from an arrow function was actually needed."],
+  mistakes_hi: ["किसी object method के लिए arrow function इस्तेमाल करना जहाँ <code>this</code> को object की तरफ point करना ज़रूरी था।", "Arrow function को <code>new</code> के साथ constructor की तरह इस्तेमाल करने की कोशिश करना।", "किसी class component या पुरानी style के callback में regular function इस्तेमाल करना जहाँ arrow function का lexical <code>this</code> असल में चाहिए था।"],
+  key_en: ["Arrow fn: no own 'this'", "Arrow fn: can't be constructor", "Normal fn: 'this' depends on call-site", "Prefer arrows for callbacks needing outer this"],
+  key_hi: ["Arrow fn: अपना 'this' नहीं", "Arrow fn: constructor नहीं बन सकता", "Normal fn: 'this' call-site पर depend करता है", "Callbacks में outer this चाहिए तो arrow prefer करो"]
+}
+];
+
+const reactData = [
+{
+  q_en: "What is the Virtual DOM and why is it better than the real DOM?",
+  q_hi: "Virtual DOM क्या है और ये real DOM से बेहतर क्यों है?",
+  eli5_en: `Imagine redecorating a room. Instead of tearing down the whole room every time you change one poster, you make a quick sketch of the new layout on paper first, compare it to the old sketch, and only actually move the one poster that changed.`,
+  eli5_hi: `सोचो तुम कमरे को दोबारा सजा रहे हो। हर बार एक poster बदलने पर पूरा कमरा तोड़ने की बजाय, तुम पहले कागज़ पर नए layout का sketch बनाते हो, पुराने sketch से compare करते हो, और सिर्फ बदला हुआ poster हिलाते हो।`,
+  why_en: `Directly manipulating the real DOM for every small change (touching hundreds of nodes on every keystroke) is genuinely slow because browsers must recalculate layout and repaint pixels. React's Virtual DOM approach is a real architectural decision that lets developers write simple, declarative code ("just describe what the UI should look like") while React handles the tricky job of updating the browser efficiently underneath.`,
+  why_hi: `हर छोटे बदलाव के लिए real DOM को directly manipulate करना (हर keystroke पर सैकड़ों nodes को छूना) असल में धीमा है क्योंकि browsers को layout दोबारा calculate करना और pixels repaint करने पड़ते हैं। React का Virtual DOM approach एक असली architectural decision है जो developers को simple, declarative code लिखने देता है ("बस बताओ UI कैसी दिखनी चाहिए") जबकि React नीचे browser को efficiently update करने का मुश्किल काम खुद संभालता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "The Virtual DOM is a lightweight JS copy of the real DOM. React diffs the new virtual tree against the old one and only applies the minimal set of real DOM updates needed — much cheaper than touching the real DOM for every change."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Virtual DOM असली DOM की एक हल्की JS copy है। React नई virtual tree को पुरानी से diff करता है और सिर्फ ज़रूरी minimal updates असली DOM पर लगाता है — हर बदलाव पर असली DOM छूने से कहीं सस्ता है।"`,
+  detail_en: `
+  <p>The Virtual DOM is a <strong>lightweight JavaScript object</strong> that mirrors the real DOM in memory. Whenever state or props change, React builds a new Virtual DOM tree, compares it to the previous one (<strong>diffing</strong>), and updates only what actually changed in the real DOM (<strong>reconciliation</strong>).</p>
+  <p>Directly manipulating the real DOM is expensive (it triggers reflow/repaint), so the Virtual DOM approach batches updates and minimizes real-DOM changes for better performance.</p>
+  <div class="tip"><b>Note:</b> The Virtual DOM isn't magically "fast" by itself — it's a predictable, efficient update mechanism that balances developer experience with performance.</div>
+  `,
+  detail_hi: `
+  <p>Virtual DOM एक <strong>lightweight JavaScript object</strong> है जो real DOM को memory में mirror करता है। जब भी state या props change होती है, React एक नया Virtual DOM tree बनाता है, पुराने से compare करता है (<strong>diffing</strong>), और सिर्फ actually बदली हुई चीज़ें real DOM में update करता है (<strong>reconciliation</strong>)।</p>
+  <p>Real DOM को directly manipulate करना costly होता है, इसलिए Virtual DOM approach updates को batch करके performance बेहतर करता है।</p>
+  <div class="tip"><b>Note:</b> Virtual DOM अपने आप में जादुई तरीके से "fast" नहीं है — ये developer experience और performance दोनों को balance करता है।</div>
+  `,
+  mistakes_en: ["Saying the Virtual DOM makes React 'always faster' than plain DOM manipulation — for very small, isolated updates it can add overhead.", "Confusing diffing (comparing trees) with reconciliation (actually applying the changes) — they're related but distinct steps.", "Assuming Virtual DOM avoids all performance problems, ignoring the need for keys, memoization, and good component structure."],
+  mistakes_hi: ["ये कहना कि Virtual DOM React को plain DOM manipulation से 'हमेशा तेज़' बनाता है — बहुत छोटे, isolated updates के लिए ये overhead भी जोड़ सकता है।", "Diffing (trees compare करना) को reconciliation (actually changes apply करना) से confuse करना — ये related पर अलग steps हैं।", "ये मान लेना कि Virtual DOM सारी performance problems से बचा लेता है, keys, memoization, और अच्छे component structure की ज़रूरत को नज़रअंदाज़ करना।"],
+  key_en: ["Lightweight in-memory copy of real DOM", "Diffing finds minimal changes", "Reconciliation applies them to real DOM", "Batches updates for performance"],
+  key_hi: ["Real DOM की lightweight in-memory copy", "Diffing minimal changes ढूंढता है", "Reconciliation उन्हें real DOM पर apply करता है", "Performance के लिए updates batch करता है"]
+},
+{
+  q_en: "What is JSX?",
+  q_hi: "JSX क्या है?",
+  eli5_en: `JSX is like writing a recipe in a mix of English and cooking symbols instead of pure code — it lets you write something that looks like HTML right inside your JavaScript, and a translator (Babel) converts it into real JavaScript.`,
+  eli5_hi: `JSX ऐसा है जैसे किसी recipe को English और cooking symbols मिलाकर लिखना — ये तुम्हें JavaScript के अंदर ही HTML जैसा कुछ लिखने देता है, और Babel उसे असली JavaScript में बदल देता है।`,
+  why_en: `JSX exists because separating markup, logic, and event handling into different files (as old frameworks did) made it hard to see how a piece of UI actually behaved. Colocating markup with logic in JSX means everything relevant to one component lives together, which is why virtually all modern React code is written this way.`,
+  why_hi: `JSX इसलिए है क्योंकि markup, logic, और event handling को अलग-अलग files में बाँटना (जैसे पुराने frameworks करते थे) ये देखना मुश्किल बना देता था कि कोई UI हिस्सा असल में कैसे behave करता है। JSX में markup को logic के साथ रखना मतलब एक component से जुड़ी हर चीज़ एक साथ रहती है, इसलिए लगभग सारा modern React code ऐसे ही लिखा जाता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "JSX is syntactic sugar that compiles to React.createElement() calls — it lets us describe UI declaratively using HTML-like syntax directly inside JavaScript."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "JSX syntactic sugar है जो React.createElement() calls में compile होता है — ये हमें JavaScript के अंदर ही HTML जैसी syntax से UI describe करने देता है।"`,
+  detail_en: `
+  <p>JSX (JavaScript XML) is a syntax extension that lets us write HTML-like syntax inside JavaScript. It doesn't run directly in the browser — a transpiler like Babel converts it into plain <code>React.createElement()</code> calls.</p>
+  <p>Inside JSX you can embed JavaScript expressions with curly braces <code>{ }</code>, which makes components readable and declarative.</p>
+  `,
+  detail_hi: `
+  <p>JSX (JavaScript XML) एक syntax extension है जो हमें JavaScript के अंदर HTML जैसा syntax लिखने देता है। Babel जैसा transpiler इसे plain <code>React.createElement()</code> calls में बदल देता है।</p>
+  <p>JSX के अंदर curly braces <code>{ }</code> से JavaScript expressions embed कर सकते हो।</p>
+  `,
+  mistakes_en: ["Using <code>class</code> instead of <code>className</code> for CSS classes in JSX.", "Forgetting that JSX expressions must return a single root element (or a Fragment <code>&lt;&gt;&lt;/&gt;</code>).", "Trying to put statements (like if/for) directly inside JSX curly braces — only expressions are allowed there."],
+  mistakes_hi: ["JSX में CSS classes के लिए <code>class</code> की बजाय <code>className</code> इस्तेमाल न करना।", "ये भूल जाना कि JSX expressions को एक ही root element (या Fragment <code>&lt;&gt;&lt;/&gt;</code>) return करना ज़रूरी है।", "JSX curly braces के अंदर statements (जैसे if/for) सीधे डालने की कोशिश करना — वहाँ सिर्फ expressions allowed हैं।"],
+  key_en: ["JSX = HTML-like syntax in JS", "Compiles to React.createElement()", "Use className, not class", "Must return one root element"],
+  key_hi: ["JSX = JS में HTML जैसा syntax", "React.createElement() में compile होता है", "class नहीं, className इस्तेमाल करो", "एक ही root element return होना चाहिए"]
+},
+{
+  q_en: "What is the difference between props and state?",
+  q_hi: "Props और state में क्या अंतर है?",
+  eli5_en: `Props are like a birthday gift someone hands you — you can use it, but you're not allowed to change what's inside it. State is like your own diary — it's yours, you can write in it and change it whenever you want.`,
+  eli5_hi: `Props ऐसे हैं जैसे कोई तुम्हें birthday gift दे — तुम उसे इस्तेमाल कर सकते हो, पर बदल नहीं सकते। State तुम्हारी अपनी diary जैसी है — ये तुम्हारी है, तुम इसमें कभी भी लिख सकते हो।`,
+  why_en: `This distinction is the foundation of React's entire data flow model ("unidirectional data flow"). Getting it wrong — like a child component trying to mutate its props directly — breaks React's predictability and is one of the very first anti-patterns interviewers check junior candidates for.`,
+  why_hi: `ये फर्क React के पूरे data flow model ("unidirectional data flow") की नींव है। इसे गलत समझना — जैसे child component का अपने props को directly mutate करने की कोशिश करना — React की predictability तोड़ देता है और ये सबसे पहले anti-patterns में से है जो interviewers junior candidates में check करते हैं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Props are read-only data passed down from a parent component, while state is data a component owns and manages itself, which can change over time and trigger re-renders."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Props read-only data है जो parent component से नीचे भेजा जाता है, जबकि state वो data है जो component खुद रखता और manage करता है, जो time के साथ बदल सकता है और re-render करवाता है।"`,
+  detail_en: `
+  <ul>
+    <li><strong>Props (Properties):</strong> How a parent component passes data down to a child. They are <strong>read-only</strong> — the child cannot modify them.</li>
+    <li><strong>State:</strong> Internal, <strong>mutable data</strong> that belongs to a component itself. Changing state triggers a re-render.</li>
+  </ul>
+  <div class="tip"><b>Remember:</b> "Props flow down, state stays local (unless lifted up)."</div>
+  `,
+  detail_hi: `
+  <ul>
+    <li><strong>Props (Properties):</strong> parent component data को child तक कैसे पहुँचाता है। ये <strong>read-only</strong> होते हैं।</li>
+    <li><strong>State:</strong> Internal, <strong>mutable data</strong> जो component की खुद की होती है। State बदलने पर re-render trigger होता है।</li>
+  </ul>
+  <div class="tip"><b>याद रखो:</b> "Props नीचे बहते हैं, state local रहता है।"</div>
+  `,
+  mistakes_en: ["Directly mutating a prop inside a child component instead of calling a callback passed down from the parent.", "Duplicating a prop into local state unnecessarily, causing them to get out of sync.", "Overusing state for values that could just be derived/computed from existing props or state."],
+  mistakes_hi: ["Child component के अंदर prop को directly mutate करना, parent से आए callback को call करने की बजाय।", "किसी prop को बेवजह local state में duplicate करना, जिससे वो out of sync हो जाएँ।", "उन values के लिए state का ज़्यादा इस्तेमाल करना जो existing props या state से derive/compute की जा सकती थीं।"],
+  key_en: ["Props: read-only, from parent", "State: mutable, owned by component", "State change → re-render", "Never mutate props directly"],
+  key_hi: ["Props: read-only, parent से", "State: mutable, component की खुद की", "State change → re-render", "Props को कभी directly mutate मत करो"]
+},
+{
+  q_en: "What is the difference between functional and class components?",
+  q_hi: "Functional और class components में क्या अंतर है?",
+  eli5_en: `A class component is like an old, formal recipe book with lots of fixed sections. A functional component is like a simple sticky note recipe — quick, easy to read, and thanks to Hooks it can now do everything the big recipe book could.`,
+  eli5_hi: `Class component एक पुरानी, formal recipe book जैसी है। Functional component एक simple sticky note recipe जैसी है — तेज़, पढ़ने में आसान, और Hooks की वजह से अब वो सब कुछ कर सकती है जो बड़ी recipe book करती थी।`,
+  why_en: `Knowing both matters because production codebases (especially older ones) still contain plenty of class components, so you'll need to read and maintain them even while writing new code as functional components. Interviewers also use this to see if you understand *why* the ecosystem shifted, not just which syntax is trendier.`,
+  why_hi: `दोनों जानना ज़रूरी है क्योंकि production codebases (खासकर पुराने) में अभी भी बहुत सारे class components होते हैं, इसलिए नए functional components लिखते हुए भी तुम्हें उन्हें पढ़ना और maintain करना पड़ेगा। Interviewers इससे ये भी देखते हैं कि क्या तुम्हें समझ है कि ecosystem क्यों shift हुआ, सिर्फ कौन सा syntax trendy है ये नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Class components use ES6 classes with lifecycle methods and 'this', while functional components are plain functions that use Hooks for state and side effects — functional components with hooks are now the standard."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Class components ES6 classes और lifecycle methods, 'this' इस्तेमाल करते हैं, जबकि functional components plain functions हैं जो state और side effects के लिए Hooks इस्तेमाल करते हैं — आजकल Hooks वाले functional components ही standard हैं।"`,
+  detail_en: `
+  <p><strong>Class Components</strong> are ES6 classes that extend <code>React.Component</code>, manage their own <code>state</code>, and use lifecycle methods (like <code>componentDidMount</code>).</p>
+  <p><strong>Functional Components</strong> are plain JavaScript functions that return JSX. They used to be "stateless," but since <strong>Hooks</strong> arrived (React 16.8+), they can use state and lifecycle features too — which is why they're the <strong>industry standard</strong> today.</p>
+  `,
+  detail_hi: `
+  <p><strong>Class Components</strong> ES6 classes होती हैं जो <code>React.Component</code> extend करती हैं, अपनी <code>state</code> manage करती हैं, और lifecycle methods इस्तेमाल करती हैं।</p>
+  <p><strong>Functional Components</strong> plain JavaScript functions होती हैं जो JSX return करती हैं। <strong>Hooks</strong> (React 16.8+) आने के बाद ये भी state और lifecycle features इस्तेमाल कर सकती हैं — इसलिए आज ये <strong>industry standard</strong> हैं।</p>
+  `,
+  mistakes_en: ["Forgetting to bind <code>this</code> in class component event handlers, causing 'this is undefined' errors.", "Mixing class and functional patterns inconsistently across a codebase without a migration plan.", "Assuming functional components are always faster — the performance difference in practice is usually negligible."],
+  mistakes_hi: ["Class component event handlers में <code>this</code> bind करना भूल जाना, जिससे 'this is undefined' errors आएँ।", "Codebase में बिना migration plan के class और functional patterns को असंगत तरीके से मिलाना।", "ये मान लेना कि functional components हमेशा तेज़ होते हैं — practice में performance का फर्क आमतौर पर नगण्य होता है।"],
+  key_en: ["Class: extends React.Component", "Functional: plain JS function + Hooks", "Hooks brought state to functions", "Functional is today's standard"],
+  key_hi: ["Class: React.Component extend करता है", "Functional: plain JS function + Hooks", "Hooks ने functions में state लाई", "Functional आज का standard है"]
+},
+{
+  q_en: "What are React Hooks and why were they introduced?",
+  q_hi: "React Hooks क्या हैं और इन्हें क्यों लाया गया?",
+  eli5_en: `Before Hooks, if you wanted your function-component to "remember" things, you had to build a whole formal robot (a class). Hooks are like small magic stickers you can stick onto a simple function to instantly give it memory and special powers.`,
+  eli5_hi: `Hooks आने से पहले, function-component को चीज़ें "याद" रखवाने के लिए पूरा एक formal robot (class) बनाना पड़ता था। Hooks छोटे जादुई stickers जैसे हैं जिन्हें एक simple function पर चिपकाकर उसे memory और powers दे सकते हो।`,
+  why_en: `Hooks solved three concrete, real problems that plagued large React codebases: (1) reusing stateful logic required awkward patterns like HOCs and render props, (2) huge class components mixed unrelated logic together in different lifecycle methods, and (3) the <code>this</code> keyword in classes confused beginners and caused real bugs. Hooks are the current default for a reason.`,
+  why_hi: `Hooks ने तीन असली, ठोस problems solve कीं जो बड़े React codebases को परेशान करती थीं: (1) stateful logic reuse करने के लिए HOCs और render props जैसे अजीब patterns चाहिए होते थे, (2) बड़े class components अलग-अलग lifecycle methods में असंबंधित logic मिला देते थे, और (3) classes में <code>this</code> keyword शुरुआती लोगों को confuse करता था और असली bugs पैदा करता था। Hooks आज default हैं इसकी एक वजह है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Hooks let functional components use state and other React features that were previously only available in classes, making code shorter, more reusable, and avoiding the confusion of 'this'."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Hooks functional components को state और वो React features इस्तेमाल करने देते हैं जो पहले सिर्फ classes में थे, जिससे code छोटा, reusable बनता है और 'this' की confusion नहीं होती।"`,
+  detail_en: `
+  <p>Hooks are special functions (<code>useState</code>, <code>useEffect</code>, etc.) that let functional components use <strong>state and lifecycle features</strong> without writing a class.</p>
+  <p>They were introduced in React 16.8 to:</p>
+  <ul>
+    <li>Avoid the complexity of class components (<code>this</code> binding, verbose syntax).</li>
+    <li>Make stateful logic <strong>reusable</strong> across components (via custom hooks).</li>
+    <li>Keep related logic together in one place, instead of scattered across different lifecycle methods.</li>
+  </ul>
+  <div class="tip"><b>Rules of Hooks:</b> Only call hooks at the top level (never inside loops or conditions), and only call them from React functions.</div>
+  `,
+  detail_hi: `
+  <p>Hooks special functions हैं (<code>useState</code>, <code>useEffect</code>, आदि) जो functional components को बिना class लिखे <strong>state और lifecycle features</strong> इस्तेमाल करने देते हैं।</p>
+  <p>इन्हें React 16.8 में इसलिए लाया गया ताकि:</p>
+  <ul>
+    <li>Class components की complexity से बचा जा सके।</li>
+    <li>Stateful logic को components के बीच <strong>reusable</strong> बनाया जा सके।</li>
+    <li>Related logic को एक ही जगह रखा जा सके।</li>
+  </ul>
+  <div class="tip"><b>Hooks के नियम:</b> Hooks को सिर्फ top-level पर call करो, और सिर्फ React functions से ही call करो।</div>
+  `,
+  mistakes_en: ["Calling hooks conditionally or inside loops, breaking React's internal hook-order tracking.", "Calling hooks from a regular JS function instead of a component or custom hook.", "Thinking hooks are only about useState/useEffect — the real value is in composing custom hooks for reuse."],
+  mistakes_hi: ["Hooks को conditionally या loops के अंदर call करना, जिससे React की internal hook-order tracking टूट जाए।", "Hooks को किसी regular JS function से call करना, component या custom hook से नहीं।", "ये सोचना कि hooks सिर्फ useState/useEffect के बारे में हैं — असली value custom hooks compose करके reuse करने में है।"],
+  key_en: ["Hooks add state/lifecycle to functions", "Introduced in React 16.8", "Must be called at top level only", "Enable reusable logic via custom hooks"],
+  key_hi: ["Hooks functions में state/lifecycle जोड़ते हैं", "React 16.8 में introduced", "सिर्फ top level पर call होने चाहिए", "Custom hooks से reusable logic enable करते हैं"]
+},
+{
+  q_en: "How does the useState hook work?",
+  q_hi: "useState hook कैसे काम करता है?",
+  eli5_en: `useState is like a little sticky note attached to your component that remembers a number or a piece of information for you. Every time you write on the sticky note, React notices and redraws the component with the new value.`,
+  eli5_hi: `useState तुम्हारे component से जुड़ी एक छोटी sticky note जैसा है जो तुम्हारे लिए जानकारी याद रखती है। जब भी तुम इस पर कुछ लिखते हो, React उसे notice करके component को नई value के साथ दोबारा draw कर देता है।`,
+  why_en: `useState is the single most-used hook in React because nearly every interactive UI needs to remember something between renders — form input values, toggle states, loading flags. Understanding its asynchronous, batched update behavior specifically is what separates surface-level knowledge from a deep understanding that avoids stale-state bugs.`,
+  why_hi: `useState React का सबसे ज़्यादा इस्तेमाल होने वाला hook है क्योंकि लगभग हर interactive UI को renders के बीच कुछ याद रखना पड़ता है — form input values, toggle states, loading flags। इसके asynchronous, batched update behavior को specifically समझना ही surface-level knowledge और stale-state bugs से बचाने वाली गहरी समझ में फर्क करता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "useState returns a pair — the current state value and a setter function. Calling the setter schedules a re-render with the new value; React preserves the state between renders using hook order."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "useState एक pair return करता है — current state value और एक setter function। Setter call करने से नए value के साथ re-render schedule होता है; React hook order के ज़रिए renders के बीच state बनाए रखता है।"`,
+  detail_en: `
+  <p><code>useState</code> lets a functional component hold local state. It returns an array: the current state value, and a function to update it.</p>
+  <p>State updates are <strong>asynchronous</strong> and trigger a <strong>re-render</strong>. Each component instance keeps its own independent state — React tracks internally which state belongs to which instance.</p>
+  <p>Why the functional update form matters — calling <code>setCount</code> multiple times with the direct value only uses the last one, but the functional form correctly stacks each update:</p>
+  `,
+  detail_hi: `
+  <p><code>useState</code> किसी functional component को local state रखने देता है। ये एक array return करता है: current state value, और उसे update करने वाला function।</p>
+  <p>State updates <strong>asynchronous</strong> होती हैं और <strong>re-render</strong> trigger करती हैं।</p>
+  <p>Functional update form क्यों ज़रूरी है — direct value से <code>setCount</code> को कई बार call करने पर सिर्फ आखिरी वाला काम करता है, पर functional form हर update को सही से जोड़ता है:</p>
+  `,
+  mistakes_en: ["Calling <code>setState</code> multiple times with a direct value expecting each call to stack, instead of using the functional updater form.", "Expecting the state variable to update immediately right after calling the setter within the same function.", "Storing derived data in state instead of computing it directly from existing state/props during render."],
+  mistakes_hi: ["Direct value से <code>setState</code> को कई बार call करना ये उम्मीद के साथ कि हर call जुड़ेगी, functional updater form इस्तेमाल करने की बजाय।", "उसी function में setter call करने के तुरंत बाद state variable के update हो जाने की उम्मीद करना।", "Derived data को state में store करना, existing state/props से render के दौरान directly compute करने की बजाय।"],
+  key_en: ["Returns [value, setter]", "Updates are async & batched", "Use functional form for stacked updates", "Each instance has independent state"],
+  key_hi: ["[value, setter] return करता है", "Updates async और batched होते हैं", "Stacked updates के लिए functional form इस्तेमाल करो", "हर instance की independent state होती है"]
+},
+{
+  q_en: "How does useEffect and its dependency array work?",
+  q_hi: "useEffect और उसकी dependency array कैसे काम करती है?",
+  eli5_en: `Imagine you set an alarm that goes off every time a certain thing happens — like "ring a bell whenever the front door opens." useEffect is your alarm system for a component: "run this bit of code whenever these specific things change."`,
+  eli5_hi: `सोचो तुमने एक alarm सेट किया जो हर बार एक खास चीज़ होने पर बजता है। useEffect तुम्हारे component का alarm system है: "जब भी ये specific चीज़ें बदलें, ये कोड चलाओ।"`,
+  why_en: `useEffect is where most real React bugs live — missing dependencies causing stale closures, missing cleanup causing memory leaks, or infinite re-render loops from an unstable dependency. Interviewers dig into this hook specifically because it reveals whether you truly understand the render cycle or just copy-paste patterns.`,
+  why_hi: `ज़्यादातर असली React bugs useEffect में ही रहते हैं — missing dependencies की वजह से stale closures, missing cleanup से memory leaks, या unstable dependency से infinite re-render loops। Interviewers इस hook में specifically गहराई से जाते हैं क्योंकि ये दिखाता है कि क्या तुम्हें render cycle की असली समझ है या सिर्फ copy-paste patterns आते हैं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "useEffect runs side effects after render. With an empty dependency array it runs once on mount; with dependencies, it re-runs whenever any of those values change; and it can return a cleanup function that runs before the next effect or on unmount."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "useEffect render के बाद side effects चलाता है। खाली dependency array से ये सिर्फ mount पर एक बार चलता है; dependencies दिए हों तो जब भी वो values बदलें ये फिर चलता है; और ये एक cleanup function return कर सकता है जो अगले effect से पहले या unmount पर चलता है।"`,
+  detail_en: `
+  <p><code>useEffect</code> handles "side effects" — like API calls, subscriptions, timers, or manually touching the DOM. It combines what class components did with <code>componentDidMount</code>, <code>componentDidUpdate</code>, and <code>componentWillUnmount</code>.</p>
+  <p><strong>The dependency array has 3 cases:</strong></p>
+  <ul>
+    <li><strong>No array:</strong> The effect runs after every render.</li>
+    <li><strong>Empty array <code>[]</code>:</strong> Runs only once, on mount (like componentDidMount).</li>
+    <li><strong>Array with values <code>[a, b]</code>:</strong> Runs only when <code>a</code> or <code>b</code> changes.</li>
+  </ul>
+  <p>A common real-world mistake — forgetting cleanup causes a leak:</p>
+  `,
+  detail_hi: `
+  <p><code>useEffect</code> "side effects" handle करता है — जैसे API calls, subscriptions, timers, या manually DOM touch करना।</p>
+  <p><strong>Dependency array के 3 cases होते हैं:</strong></p>
+  <ul>
+    <li><strong>कोई array नहीं:</strong> हर render के बाद चलता है।</li>
+    <li><strong>Empty array <code>[]</code>:</strong> सिर्फ mount होने पर चलता है।</li>
+    <li><strong>Values वाला array <code>[a, b]</code>:</strong> सिर्फ <code>a</code> या <code>b</code> बदलने पर चलता है।</li>
+  </ul>
+  <p>एक आम real-world गलती — cleanup भूलने से leak होता है:</p>
+  `,
+  mistakes_en: ["Omitting a variable used inside the effect from the dependency array, causing stale values ('stale closure' bug).", "Forgetting to return a cleanup function for subscriptions, timers, or event listeners, causing memory leaks.", "Putting an object or array literal directly in the dependency array, causing the effect to re-run every render since it's a new reference each time."],
+  mistakes_hi: ["Effect के अंदर इस्तेमाल हो रहे variable को dependency array से छोड़ देना, जिससे stale values आएँ ('stale closure' bug)।", "Subscriptions, timers, या event listeners के लिए cleanup function return करना भूल जाना, जिससे memory leaks हों।", "किसी object या array literal को सीधे dependency array में डालना, जिससे effect हर render पर दोबारा चले क्योंकि वो हर बार नया reference होता है।"],
+  key_en: ["Handles side effects", "Combines 3 lifecycle methods", "Empty [] = run once on mount", "Always clean up subscriptions/timers"],
+  key_hi: ["Side effects handle करता है", "3 lifecycle methods को मिलाता है", "Empty [] = mount पर एक बार", "Subscriptions/timers हमेशा clean up करो"]
+},
+{
+  q_en: "What is the difference between useMemo and useCallback?",
+  q_hi: "useMemo और useCallback में क्या अंतर है?",
+  eli5_en: `useMemo is like keeping a hard math answer written on a sticky note so you don't redo the math unless the numbers actually change. useCallback saves a specific tool (a function) so you're not handing out a brand new tool every single time for no reason.`,
+  eli5_hi: `useMemo जवाब को sticky note पर लिखकर रखने जैसा है ताकि numbers न बदलने पर दोबारा math न करनी पड़े। useCallback एक खास tool (function) बचाकर रखता है ताकि बेवजह हर बार नया tool न देना पड़े।`,
+  why_en: `These hooks matter specifically because of how React re-renders work: on every render, new object/array/function literals are created fresh, which breaks reference equality checks used by <code>React.memo</code> and dependency arrays. Overusing them everywhere is also a real anti-pattern interviewers watch for — they should be reached for deliberately, not by default.`,
+  why_hi: `ये hooks specifically इसलिए ज़रूरी हैं क्योंकि React के re-render होने का तरीका ऐसा है: हर render पर नए object/array/function literals ताज़ा बनते हैं, जो <code>React.memo</code> और dependency arrays के इस्तेमाल होने वाले reference equality checks को तोड़ देते हैं। हर जगह इनका ज़्यादा इस्तेमाल भी एक असली anti-pattern है जिसे interviewers देखते हैं — इन्हें सोच-समझकर इस्तेमाल करना चाहिए, default में नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "useMemo memoizes a computed value so it's only recalculated when dependencies change. useCallback memoizes a function reference itself, which matters for avoiding unnecessary re-renders of memoized child components."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "useMemo एक calculated value को memoize करता है, जो सिर्फ dependencies बदलने पर दोबारा calculate होती है। useCallback खुद function reference को memoize करता है, जो memoized child components के unnecessary re-renders रोकने में काम आता है।"`,
+  detail_en: `
+  <p>Both hooks are for <strong>performance optimization</strong> and avoid unnecessary recalculations or re-renders, but they memoize different things:</p>
+  <ul>
+    <li><strong>useMemo:</strong> Memoizes a <strong>computed value</strong> — only re-runs an expensive calculation when its dependencies change.</li>
+    <li><strong>useCallback:</strong> Memoizes a <strong>function reference</strong> — so child components receive the same function reference and don't re-render unnecessarily.</li>
+  </ul>
+  <div class="tip"><b>Remember:</b> <code>useCallback(fn, deps)</code> is basically shorthand for <code>useMemo(() => fn, deps)</code>. Neither is free — they carry their own comparison cost, so only reach for them when you have a measured performance problem, typically when passing callbacks to a memoized child.</div>
+  `,
+  detail_hi: `
+  <p>दोनों hooks <strong>performance optimization</strong> के लिए हैं, लेकिन ये अलग-अलग चीज़ें memoize करते हैं:</p>
+  <ul>
+    <li><strong>useMemo:</strong> एक <strong>computed value</strong> को memoize करता है।</li>
+    <li><strong>useCallback:</strong> एक <strong>function reference</strong> को memoize करता है।</li>
+  </ul>
+  <div class="tip"><b>याद रखो:</b> दोनों की अपनी comparison cost होती है, इसलिए इन्हें सिर्फ तब इस्तेमाल करो जब measured performance problem हो, typically memoized child को callbacks pass करते समय।</div>
+  `,
+  mistakes_en: ["Wrapping every value and function in useMemo/useCallback 'just in case,' adding overhead without real benefit.", "Using useCallback without also using React.memo on the child — without memo, the child re-renders anyway regardless of the stable function reference.", "Forgetting a dependency, causing the memoized value/function to use stale data."],
+  mistakes_hi: ["हर value और function को 'शायद ज़रूरत पड़े' सोचकर useMemo/useCallback में लपेटना, बिना असली फायदे के overhead जोड़ना।", "Child पर React.memo लगाए बिना useCallback इस्तेमाल करना — memo के बिना child वैसे भी re-render होगा, stable function reference के बावजूद।", "कोई dependency भूल जाना, जिससे memoized value/function stale data इस्तेमाल करे।"],
+  key_en: ["useMemo memoizes a value", "useCallback memoizes a function", "Only use when there's a real perf issue", "Pairs with React.memo on children"],
+  key_hi: ["useMemo value memoize करता है", "useCallback function memoize करता है", "सिर्फ real perf issue होने पर इस्तेमाल करो", "Children पर React.memo के साथ जोड़ी बनाता है"]
+},
+{
+  q_en: "What does the useRef hook do?",
+  q_hi: "useRef hook क्या करता है?",
+  eli5_en: `useRef is like a permanent sticky note in your pocket that you can write on and check anytime — but writing on it never makes anyone in the room turn their head. Unlike useState, changing it stays completely quiet.`,
+  eli5_hi: `useRef तुम्हारी जेब में रखी permanent sticky note जैसा है जिस पर तुम कभी भी लिख और देख सकते हो — पर इस पर लिखने से कमरे में किसी का सिर नहीं घूमता।`,
+  why_en: `useRef solves a real problem: sometimes you need to hold onto a value across renders (like a timer ID, a previous value for comparison, or a DOM node) without wanting that change to trigger a re-render. Understanding the "doesn't cause re-render" property specifically is what lets you use it correctly instead of reaching for useState by default for everything.`,
+  why_hi: `useRef एक असली problem solve करता है: कभी-कभी तुम्हें renders के बीच कोई value रखनी होती है (जैसे timer ID, comparison के लिए previous value, या DOM node) बिना उस बदलाव से re-render trigger करवाए। "re-render trigger नहीं करता" वाली property को specifically समझना ही इसे सही से इस्तेमाल करने देता है, हर चीज़ के लिए default में useState इस्तेमाल करने की बजाय।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "useRef gives you a mutable object that persists across renders without causing re-renders — commonly used to access DOM nodes directly or to store a value you need but don't want to trigger a render."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "useRef एक mutable object देता है जो renders के बीच बना रहता है बिना re-render कराए — ज़्यादातर DOM nodes को directly access करने या कोई value store करने के लिए इस्तेमाल होता है जो चाहिए तो हो पर render trigger न करे।"`,
+  detail_en: `
+  <p><code>useRef</code> returns a <strong>mutable object</strong> (<code>{ current: value }</code>) that persists between re-renders, but changing its value does <strong>not trigger a re-render</strong> (the opposite of useState).</p>
+  <p>Two main use cases:</p>
+  <ul>
+    <li><strong>Directly accessing DOM elements</strong> (like focusing an input).</li>
+    <li><strong>Storing mutable values</strong> that need to persist between renders but shouldn't cause UI updates (like a previous value or a timer ID).</li>
+  </ul>
+  `,
+  detail_hi: `
+  <p><code>useRef</code> एक <strong>mutable object</strong> return करता है जो re-renders के बीच persist रहता है, लेकिन इसकी value बदलने से <strong>re-render trigger नहीं होता</strong>।</p>
+  <p>दो मुख्य use cases:</p>
+  <ul>
+    <li><strong>DOM elements को directly access करना</strong>।</li>
+    <li><strong>Mutable values store करना</strong> जो renders के बीच persist रहनी हों पर UI update न करें।</li>
+  </ul>
+  `,
+  mistakes_en: ["Using useState for a value that doesn't need to trigger UI updates, causing unnecessary re-renders instead of using useRef.", "Reading or writing <code>ref.current</code> during render (it should only be accessed in effects or event handlers).", "Expecting the UI to update automatically when a ref's value changes — it won't, since it doesn't trigger re-renders."],
+  mistakes_hi: ["ऐसी value के लिए useState इस्तेमाल करना जिसे UI update trigger करने की ज़रूरत नहीं, useRef की बजाय बेवजह re-renders होना।", "Render के दौरान <code>ref.current</code> को पढ़ना या लिखना (इसे सिर्फ effects या event handlers में access करना चाहिए)।", "ये उम्मीद करना कि ref की value बदलने पर UI अपने आप update हो जाएगी — नहीं होगी, क्योंकि ये re-render trigger नहीं करता।"],
+  key_en: ["Mutable, persists across renders", "Doesn't trigger re-render", "Great for DOM access", "Great for timer IDs/previous values"],
+  key_hi: ["Mutable, renders के बीच persist रहता है", "Re-render trigger नहीं करता", "DOM access के लिए बढ़िया", "Timer IDs/previous values के लिए बढ़िया"]
+},
+{
+  q_en: "What is the Context API and how does useContext work?",
+  q_hi: "Context API क्या है और useContext कैसे काम करता है?",
+  eli5_en: `Imagine passing a note down a really long line of people, one by one, just so the last person gets it — that's tiring and slow ("prop drilling"). The Context API is like using a loudspeaker instead: anyone who wants the message can just listen in directly.`,
+  eli5_hi: `सोचो एक बहुत लंबी लाइन में एक-एक करके नोट पास कर रहे हो, बस आखिरी इंसान तक पहुँचाने के लिए ("prop drilling")। Context API loudspeaker इस्तेमाल करने जैसा है: जो भी वो message चाहता है, वो सीधे सुन सकता है।`,
+  why_en: `Prop drilling isn't just annoying — it couples every intermediate component to data it doesn't even use, making refactoring painful. Context solves this for genuinely global, rarely-changing data (theme, logged-in user, locale), but it's worth knowing it's not a full replacement for state management libraries in large apps because every consumer re-renders on any context change.`,
+  why_hi: `Prop drilling सिर्फ परेशान करने वाला नहीं है — ये हर बीच वाले component को उस data से जोड़ देता है जो वो इस्तेमाल भी नहीं करता, जिससे refactoring मुश्किल हो जाती है। Context इसे genuinely global, कम बदलने वाले data (theme, logged-in user, locale) के लिए solve करता है, पर ये जानना ज़रूरी है कि ये बड़ी apps में state management libraries का पूरा replacement नहीं है क्योंकि किसी भी context change पर हर consumer re-render होता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Context provides a way to pass data through the component tree without manually threading props at every level — useContext lets any nested component read the nearest Provider's value directly."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Context data को component tree में बिना हर level पर props भेजे pass करने का तरीका देता है — useContext किसी भी nested component को nearest Provider की value directly पढ़ने देता है।"`,
+  detail_en: `
+  <p>The Context API lets you <strong>share data</strong> across a component tree without manually passing props through every level (avoiding "prop drilling").</p>
+  <p>There are 3 steps:</p>
+  <ol style="padding-left:20px; margin:0 0 12px; font-size:14.5px;">
+    <li>Create a context with <code>createContext()</code>.</li>
+    <li>Wrap your data with a Provider (<code>&lt;MyContext.Provider value={...}&gt;</code>).</li>
+    <li>Consume it anywhere below using <code>useContext(MyContext)</code>.</li>
+  </ol>
+  `,
+  detail_hi: `
+  <p>Context API तुम्हें component tree में हर level पर manually props pass किए बिना <strong>data share</strong> करने देता है।</p>
+  <p>इसमें 3 steps होते हैं:</p>
+  <ol style="padding-left:20px; margin:0 0 12px; font-size:14.5px;">
+    <li><code>createContext()</code> से एक context बनाओ।</li>
+    <li>अपने data को Provider से wrap करो।</li>
+    <li>नीचे कहीं भी <code>useContext(MyContext)</code> से इसे consume करो।</li>
+  </ol>
+  `,
+  mistakes_en: ["Using Context for frequently-changing, high-frequency data (like mouse position), causing every consumer to re-render constantly.", "Putting everything into one giant global context instead of splitting concerns into separate, focused contexts.", "Forgetting the Provider wrapper, causing useContext to fall back to the default value silently."],
+  mistakes_hi: ["बार-बार बदलने वाले, high-frequency data (जैसे mouse position) के लिए Context इस्तेमाल करना, जिससे हर consumer लगातार re-render हो।", "सब कुछ एक ही बड़े global context में डालना, अलग-अलग focused contexts में बाँटने की बजाय।", "Provider wrapper भूल जाना, जिससे useContext चुपचाप default value पर fall back हो जाए।"],
+  key_en: ["Solves prop drilling", "3 steps: create, provide, consume", "Best for rarely-changing global data", "All consumers re-render on change"],
+  key_hi: ["Prop drilling solve करता है", "3 steps: create, provide, consume", "कम बदलने वाले global data के लिए बेहतरीन", "Change पर सारे consumers re-render होते हैं"]
+},
+{
+  q_en: "What are custom hooks and when should you create one?",
+  q_hi: "Custom hooks क्या हैं और इन्हें कब बनाना चाहिए?",
+  eli5_en: `Imagine you keep teaching the same trick to five different friends separately. Instead, you write down the trick once on a card and hand a copy to each friend. A custom hook is that card — a reusable trick any component can borrow.`,
+  eli5_hi: `सोचो तुम एक ही trick पाँच अलग दोस्तों को अलग-अलग सिखाते रहते हो। इसकी बजाय, उस trick को एक कार्ड पर लिखकर हर दोस्त को copy दे दो। Custom hook वही कार्ड है।`,
+  why_en: `Custom hooks are React's answer to the age-old "how do I share logic without sharing UI" problem — before Hooks, this required awkward Higher Order Components or render-prop wrapper hell. Being able to spot duplicated stateful logic and extract it into a clean custom hook is a strong signal of senior-level React thinking.`,
+  why_hi: `Custom hooks React का पुराने "UI शेयर किए बिना logic कैसे share करें" problem का जवाब हैं — Hooks से पहले इसके लिए अजीब Higher Order Components या render-prop wrapper hell चाहिए होता था। Duplicated stateful logic को पहचानकर उसे साफ-सुथरे custom hook में निकाल पाना senior-level React सोच का strong signal है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A custom hook is just a JavaScript function whose name starts with 'use' that calls other hooks inside it — you create one whenever you want to extract and reuse stateful logic across multiple components."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Custom hook एक साधारण JavaScript function है जिसका नाम 'use' से शुरू होता है और अंदर दूसरे hooks call करता है — इसे तब बनाते हैं जब stateful logic कई components में reuse करना हो।"`,
+  detail_en: `
+  <p>A custom hook is a JavaScript function whose name starts with <code>use</code>, and which internally uses other hooks (useState, useEffect, etc.). It's a way to make <strong>stateful logic reusable</strong> instead of duplicating the same logic across multiple components.</p>
+  `,
+  detail_hi: `
+  <p>Custom hook एक JavaScript function है जिसका नाम <code>use</code> से शुरू होता है, और जो internally दूसरे hooks इस्तेमाल करता है। ये <strong>stateful logic को reusable</strong> बनाने का तरीका है।</p>
+  `,
+  mistakes_en: ["Naming a function without the <code>use</code> prefix even though it calls hooks internally — React's linter can't validate hook rules for it.", "Extracting a custom hook too early for logic used in only one place, adding unnecessary indirection.", "Forgetting that each component calling a custom hook gets its own independent state — they don't share state with each other."],
+  mistakes_hi: ["किसी function का नाम <code>use</code> prefix के बिना रखना जबकि वो internally hooks call करता है — React का linter उसके लिए hook rules validate नहीं कर पाता।", "सिर्फ एक जगह इस्तेमाल होने वाली logic के लिए बहुत जल्दी custom hook निकालना, बेवजह indirection जोड़ना।", "ये भूल जाना कि custom hook को call करने वाला हर component अपनी independent state पाता है — वो आपस में state share नहीं करते।"],
+  key_en: ["Function name starts with 'use'", "Wraps reusable stateful logic", "Each caller gets independent state", "Extract when logic is duplicated"],
+  key_hi: ["Function का नाम 'use' से शुरू होता है", "Reusable stateful logic को wrap करता है", "हर caller को independent state मिलती है", "Logic duplicate होने पर निकालो"]
+},
+{
+  q_en: "Why is the 'key' prop important when rendering lists in React?",
+  q_hi: "React में lists render करते समय 'key' prop क्यों ज़रूरी है?",
+  eli5_en: `Imagine a classroom where kids keep swapping seats. If the teacher only remembers kids by seat number, she'll get confused when they swap. But if every kid wears a name tag, she always knows exactly who's who. The <strong>key</strong> is that name tag.`,
+  eli5_hi: `सोचो एक classroom है जहाँ बच्चे सीट बदलते रहते हैं। अगर टीचर बच्चों को सिर्फ सीट नंबर से याद रखे, तो confuse हो जाएगी। पर हर बच्चा name tag पहने हो, तो वो हमेशा जानती है कौन कौन है। <strong>key</strong> वही name tag है।`,
+  why_en: `Getting keys wrong doesn't throw an error — it causes silent, hard-to-debug UI bugs like form inputs showing the wrong value after reordering, or animations glitching on unrelated items. This makes it a favorite interview question because it tests whether you understand reconciliation deeply enough to predict subtle failures, not just avoid a console warning.`,
+  why_hi: `Keys गलत होने पर error नहीं आता — इससे चुपचाप, debug करने में मुश्किल UI bugs आते हैं जैसे reorder होने के बाद form inputs में गलत value दिखना, या असंबंधित items पर animations में गड़बड़। इसीलिए ये एक favorite interview question है क्योंकि ये टेस्ट करता है कि क्या तुम्हें reconciliation की इतनी गहरी समझ है कि subtle failures predict कर सको, सिर्फ console warning से बचना नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Keys give React a stable identity for each list item across renders, so it can correctly match, reorder, add, or remove items instead of re-rendering the whole list — using array index as a key can cause bugs when items reorder."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Keys React को हर list item की एक stable पहचान देते हैं renders के बीच, ताकि वो सही से match, reorder, add या remove कर सके, पूरी list दोबारा render करने की बजाय — array index को key बनाना items reorder होने पर bugs दे सकता है।"`,
+  detail_en: `
+  <p>When rendering a list (using <code>.map()</code>), React assigns each item a <strong>unique key</strong> so it can track which items were added, removed, or reordered, without needlessly re-rendering the whole list.</p>
+  <p><strong>Avoid using the array index as a key</strong> when possible — if the list gets reordered or items are added/removed in the middle, React can match the wrong items to the wrong elements, causing bugs (like input values sticking to the wrong row).</p>
+  <div class="tip"><b>Best practice:</b> Always use a stable, unique ID (like a database id field), not the array index.</div>
+  `,
+  detail_hi: `
+  <p>List render करते समय, React हर item को एक <strong>unique key</strong> देता है ताकि बिना पूरी list को बेवजह re-render किए ये track कर सके कि कौन से items बदले हैं।</p>
+  <p>जितना हो सके <strong>array index को key की तरह इस्तेमाल करने से बचो</strong> — reorder होने पर React गलत items को गलत elements से match कर सकता है।</p>
+  <div class="tip"><b>Best practice:</b> हमेशा stable, unique ID इस्तेमाल करो, array index नहीं।</div>
+  `,
+  mistakes_en: ["Using the array index as a key for lists that can be reordered, filtered, or have items inserted/removed.", "Generating a new random key (like Math.random()) on every render, which defeats the purpose entirely and causes full remounts.", "Not providing a key at all, relying on the console warning to catch it late in development."],
+  mistakes_hi: ["ऐसी lists के लिए array index को key बनाना जो reorder, filter हो सकती हों या जिनमें items add/remove हो सकते हों।", "हर render पर नया random key (जैसे Math.random()) generate करना, जो पूरे मकसद को खत्म कर देता है और full remounts कराता है।", "बिल्कुल key न देना, development में देर से console warning पकड़ने पर भरोसा करना।"],
+  key_en: ["Keys help React track list items", "Use stable unique IDs, not index", "Wrong keys cause silent UI bugs", "Keys avoid full list re-renders"],
+  key_hi: ["Keys React को list items track करने में मदद करती हैं", "Stable unique IDs इस्तेमाल करो, index नहीं", "गलत keys से silent UI bugs आते हैं", "Keys पूरी list के re-render से बचाती हैं"]
+},
+{
+  q_en: "What is the difference between controlled and uncontrolled components?",
+  q_hi: "Controlled और uncontrolled components में क्या अंतर है?",
+  eli5_en: `A controlled component is like a puppet whose every move is decided by the puppeteer's strings (React state). An uncontrolled component is like a wind-up toy — it moves on its own, and you only check on it once in a while by looking directly.`,
+  eli5_hi: `Controlled component एक कठपुतली जैसा है जिसकी हर हरकत डोरियों (React state) से तय होती है। Uncontrolled component एक wind-up toy जैसा है — वो अपने आप चलता है, तुम बीच-बीच में सीधे देखकर check करते हो।`,
+  why_en: `This choice affects real product behavior: controlled components let you validate input live, disable a submit button based on form state, or format input as the user types — none of which is easily possible with uncontrolled inputs. Interviewers ask this to see if you understand *when* to trade React's control for simplicity, not just the syntax difference.`,
+  why_hi: `ये choice असली product behavior को प्रभावित करती है: controlled components से तुम live input validate कर सकते हो, form state के आधार पर submit button disable कर सकते हो, या user के typing करते समय input format कर सकते हो — ये सब uncontrolled inputs से आसानी से संभव नहीं। Interviewers ये पूछते हैं ये देखने के लिए कि क्या तुम्हें पता है *कब* simplicity के लिए React का control छोड़ना चाहिए, सिर्फ syntax का फर्क नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A controlled component has its value driven by React state via onChange, giving full control and validation. An uncontrolled component lets the DOM manage its own state, and you read the value with a ref only when needed."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Controlled component की value React state से onChange के ज़रिए चलती है, जिससे पूरा control और validation मिलता है। Uncontrolled component में DOM खुद अपना state manage करता है, और तुम सिर्फ ज़रूरत पड़ने पर ref से value पढ़ते हो।"`,
+  detail_en: `
+  <p><strong>Controlled Component:</strong> The input's value is controlled by React <strong>state</strong>. Every change updates the state through an <code>onChange</code> handler, and the input always displays the state value — a "single source of truth."</p>
+  <p><strong>Uncontrolled Component:</strong> The input manages its own value directly in the DOM, with no React state involved. You use a <code>ref</code> to read its value when needed.</p>
+  <div class="tip"><b>When to use which:</b> Controlled components are React's recommended, predictable approach. Uncontrolled ones are handy for simple forms or integrating with third-party DOM libraries.</div>
+  `,
+  detail_hi: `
+  <p><strong>Controlled Component:</strong> Input की value React <strong>state</strong> से control होती है।</p>
+  <p><strong>Uncontrolled Component:</strong> Input अपनी value सीधे DOM में खुद manage करता है।</p>
+  <div class="tip"><b>कब कौन सा इस्तेमाल करें:</b> Controlled components React का recommended approach हैं। Uncontrolled वाले simple forms के लिए काम आते हैं।</div>
+  `,
+  mistakes_en: ["Mixing controlled and uncontrolled patterns on the same input, e.g. giving it both a value prop and no onChange, causing React warnings and a read-only field.", "Forgetting an onChange handler on a controlled input, making it impossible for the user to type.", "Using controlled inputs for every single field in a huge form when performance profiling shows it's causing noticeable lag on every keystroke."],
+  mistakes_hi: ["एक ही input पर controlled और uncontrolled patterns मिलाना, जैसे value prop देना पर onChange न देना, जिससे React warnings आएँ और field read-only बन जाए।", "Controlled input पर onChange handler भूल जाना, जिससे user कुछ type ही न कर पाए।", "किसी बड़े form के हर field के लिए controlled inputs इस्तेमाल करना जब performance profiling से पता चले कि हर keystroke पर noticeable lag हो रहा है।"],
+  key_en: ["Controlled: React state is source of truth", "Uncontrolled: DOM manages its own value", "Controlled = predictable, recommended", "Uncontrolled = simpler, less React overhead"],
+  key_hi: ["Controlled: React state ही source of truth है", "Uncontrolled: DOM अपनी value खुद manage करता है", "Controlled = predictable, recommended", "Uncontrolled = simpler, कम React overhead"]
+},
+{
+  q_en: "What is React.memo and how do you optimize performance?",
+  q_hi: "React.memo क्या है और performance कैसे optimize करते हैं?",
+  eli5_en: `Imagine a painter who repaints your portrait every single time you enter the room, even if you look exactly the same as yesterday. React.memo is like telling that painter, "if I haven't changed, don't bother repainting me."`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "React.memo wraps a component and skips re-rendering it if its props haven't changed, using a shallow comparison — it's a performance optimization, useful for components that render often with the same props."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "React.memo एक component को wrap करता है और अगर props नहीं बदले (shallow comparison से) तो re-render skip कर देता है — ये एक performance optimization है, उन components के लिए useful जो बार-बार same props के साथ render होते हैं।"`,
+  detail_en: `
+  <p><code>React.memo</code> is a Higher Order Component that <strong>memoizes</strong> a functional component — if its props haven't changed, the component <strong>skips re-rendering</strong>.</p>
+  <p><strong>Other performance optimization techniques:</strong></p>
+  <ul>
+    <li><code>useMemo</code> / <code>useCallback</code> to memoize expensive computations and function references.</li>
+    <li><strong>Code splitting</strong> and <strong>lazy loading</strong> to keep the initial bundle small.</li>
+    <li><strong>Virtualization</strong> (like react-window) to efficiently render long lists.</li>
+    <li>Keeping state at the right level so you avoid unnecessary parent re-renders.</li>
+  </ul>
+  `,
+  eli5_hi: `सोचो एक painter है जो तुम्हारे कमरे में आते ही हर बार तुम्हारा portrait फिर बनाता है, चाहे तुम कल जैसे ही दिखो। React.memo उससे कहने जैसा है, "अगर मैं नहीं बदला, तो दोबारा मत बनाओ।"`,
+  why_en: `Excessive re-renders are one of the most common real-world React performance complaints, especially in large lists or dashboards. Knowing this toolkit — and equally important, knowing *when not to reach for it* — is what separates developers who write fast apps from ones who write premature, hard-to-maintain optimizations everywhere.`,
+  why_hi: `बेवजह re-renders React में सबसे आम real-world performance शिकायतों में से एक हैं, खासकर बड़ी lists या dashboards में। इस toolkit को जानना — और उतना ही ज़रूरी, ये जानना कि *कब इसे इस्तेमाल न करें* — यही उन developers को अलग करता है जो तेज़ apps बनाते हैं उनसे जो हर जगह premature, maintain करने में मुश्किल optimizations लिखते हैं।`,
+  detail_hi: `
+  <p><code>React.memo</code> एक Higher Order Component है जो किसी functional component को <strong>memoize</strong> करता है — props न बदलने पर component <strong>re-render skip</strong> कर देता है।</p>
+  <p><strong>बाकी performance optimization techniques:</strong></p>
+  <ul>
+    <li>Expensive computations और function references memoize करने के लिए <code>useMemo</code> / <code>useCallback</code>।</li>
+    <li>Initial bundle छोटा रखने के लिए <strong>Code splitting</strong> और <strong>lazy loading</strong>।</li>
+    <li>लंबी lists के लिए <strong>Virtualization</strong> (जैसे react-window)।</li>
+    <li>State को सही level पर रखना।</li>
+  </ul>
+  `,
+  mistakes_en: ["Wrapping components in React.memo without also stabilizing their function/object props with useCallback/useMemo — memo has no effect if props are new references every render.", "Reaching for optimization tools before actually measuring where the real bottleneck is (using React DevTools Profiler).", "Memoizing components that re-render cheaply anyway, adding comparison overhead for no real gain."],
+  mistakes_hi: ["Components को React.memo में लपेटना बिना उनके function/object props को useCallback/useMemo से stabilize किए — अगर props हर render पर नए references हैं तो memo का कोई असर नहीं।", "असली bottleneck कहाँ है ये measure किए बिना (React DevTools Profiler से) optimization tools का इस्तेमाल करना।", "ऐसे components को memoize करना जो वैसे भी सस्ते में re-render होते हैं, बिना असली फायदे के comparison overhead जोड़ना।"],
+  key_en: ["React.memo skips re-render if props unchanged", "Needs stable props via useCallback/useMemo", "Profile before optimizing", "Also: code splitting, virtualization"],
+  key_hi: ["Props न बदलने पर React.memo re-render skip करता है", "useCallback/useMemo से stable props चाहिए", "Optimize करने से पहले profile करो", "साथ ही: code splitting, virtualization"]
+},
+{
+  q_en: "What is reconciliation and what is React Fiber?",
+  q_hi: "Reconciliation क्या है और React Fiber क्या है?",
+  eli5_en: `Imagine comparing today's classroom photo with yesterday's to spot exactly which kids moved seats, without redrawing every single kid. That comparing process is <strong>reconciliation</strong>. <strong>Fiber</strong> gives the person doing the comparison the ability to pause halfway, handle something urgent, and resume later.`,
+  eli5_hi: `सोचो आज की classroom photo को कल की photo से compare कर रहे हो ये देखने के लिए कि कौन सीट बदल गया, बिना हर बच्चे को दोबारा draw किए। वो <strong>reconciliation</strong> है। <strong>Fiber</strong> उस इंसान को बीच में रुककर urgent चीज़ निपटाने की क्षमता देता है।`,
+  why_en: `Before Fiber (React 16), rendering was synchronous and couldn't be interrupted — a big update could freeze the entire UI for a moment. Fiber's incremental rendering is what makes modern React features like Suspense and concurrent rendering possible, and understanding it shows you know React beyond the surface-level hooks API.`,
+  why_hi: `Fiber (React 16) से पहले, rendering synchronous थी और उसे बीच में रोका नहीं जा सकता था — एक बड़ा update पूरी UI को एक पल के लिए freeze कर सकता था। Fiber की incremental rendering ही modern React features जैसे Suspense और concurrent rendering को संभव बनाती है, और इसे समझना दिखाता है कि तुम्हें React सिर्फ surface-level hooks API से आगे पता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "Reconciliation is React's diffing algorithm that compares the new virtual DOM tree to the old one to find the minimal set of changes. Fiber is the re-implementation of React's core algorithm that makes this work incremental and interruptible, enabling features like concurrent rendering."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Reconciliation React का diffing algorithm है जो नई और पुरानी virtual DOM tree compare करके minimal changes ढूंढता है। Fiber React के core algorithm का वो नया version है जो इसे incremental और interruptible बनाता है, जिससे concurrent rendering जैसे features मुमकिन होते हैं।"`,
+  detail_en: `
+  <p><strong>Reconciliation</strong> is the process where React <strong>diffs</strong> the old and new Virtual DOM trees and decides the minimum number of changes to apply to the real DOM.</p>
+  <p><strong>Assumptions the diffing algorithm makes:</strong></p>
+  <ul>
+    <li>Elements of different types (<code>&lt;div&gt;</code> vs <code>&lt;span&gt;</code>) produce entirely different trees — the old one is destroyed and rebuilt.</li>
+    <li>Elements of the same type only have their changed attributes updated.</li>
+    <li>The <code>key</code> prop helps React efficiently match items within lists.</li>
+  </ul>
+  <p><strong>React Fiber</strong> is the reconciliation engine introduced in React 16 that breaks rendering work into small units, so React can <strong>pause, resume, or cancel</strong> it — meaning high-priority updates (like typing) don't get blocked by low-priority updates (like background data fetching), keeping the UI smooth.</p>
+  `,
+  detail_hi: `
+  <p><strong>Reconciliation</strong> वो process है जिसमें React पुराने और नए Virtual DOM trees को <strong>diff</strong> करता है।</p>
+  <p><strong>Diffing algorithm की assumptions:</strong></p>
+  <ul>
+    <li>अलग types के elements पूरी तरह अलग trees बनाते हैं।</li>
+    <li>Same type के elements की सिर्फ बदली attributes update होती हैं।</li>
+    <li><code>key</code> prop lists में items match करने में मदद करता है।</li>
+  </ul>
+  <p><strong>React Fiber</strong> React 16 में लाया गया engine है जो rendering work को छोटे units में तोड़ता है, ताकि React इसे <strong>pause, resume, या cancel</strong> कर सके।</p>
+  `,
+  mistakes_en: ["Assuming key changes are just a performance nicety — using a changing key intentionally is actually how you force React to fully remount a component.", "Thinking Fiber makes React 'multi-threaded' — it's still single-threaded JS, Fiber just enables interruptible scheduling.", "Not connecting reconciliation rules to real behavior, like why swapping element types resets internal state (e.g. inputs losing focus)."],
+  mistakes_hi: ["ये मान लेना कि key बदलना सिर्फ performance की एक अच्छी बात है — जानबूझकर key बदलना असल में React को किसी component को पूरी तरह remount करने पर मजबूर करने का तरीका है।", "ये सोचना कि Fiber React को 'multi-threaded' बना देता है — ये अब भी single-threaded JS है, Fiber बस interruptible scheduling enable करता है।", "Reconciliation rules को असली behavior से न जोड़ना, जैसे element types बदलने पर internal state क्यों reset होती है (जैसे inputs का focus खो जाना)।"],
+  key_en: ["Reconciliation = diffing old vs new tree", "Same type → update attrs; different type → rebuild", "Fiber breaks work into interruptible units", "Enables smooth, prioritized rendering"],
+  key_hi: ["Reconciliation = पुराने-नए tree का diffing", "Same type → attrs update; different type → rebuild", "Fiber work को interruptible units में तोड़ता है", "Smooth, prioritized rendering enable करता है"]
+},
+{
+  q_en: "What are the class component lifecycle methods?",
+  q_hi: "Class component के lifecycle methods क्या हैं?",
+  eli5_en: `Think of a class component's life like a person's day: waking up and getting ready (mounting), going about daily activities (updating), and finally tidying up before bed (unmounting).`,
+  eli5_hi: `Class component की life को एक इंसान के दिन जैसा सोचो: उठना और तैयार होना (mounting), दिनभर की activities करना (updating), और सोने से पहले समेटना (unmounting)।`,
+  why_en: `Even in a Hooks-first world, understanding lifecycle methods matters because they map directly onto what useEffect does internally, and you'll frequently encounter them maintaining older or legacy codebases. Interviewers also use this to test whether you understand *when* code runs relative to the DOM, not just hook syntax.`,
+  why_hi: `Hooks-first दुनिया में भी, lifecycle methods समझना ज़रूरी है क्योंकि ये सीधे उससे जुड़े हैं जो useEffect internally करता है, और पुराने या legacy codebases maintain करते हुए तुम्हें ये अक्सर मिलेंगे। Interviewers इससे ये भी टेस्ट करते हैं कि क्या तुम्हें पता है code DOM के हिसाब से *कब* चलता है, सिर्फ hook syntax नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "componentDidMount runs once after the first render, ideal for fetching data. componentDidUpdate runs after every re-render, useful for reacting to prop or state changes. componentWillUnmount runs right before removal, for cleanup like clearing timers."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "componentDidMount पहले render के बाद एक बार चलता है, data fetch करने के लिए सही है। componentDidUpdate हर re-render के बाद चलता है, prop या state बदलाव पर react करने के लिए useful है। componentWillUnmount हटने से ठीक पहले चलता है, timers साफ़ करने जैसे cleanup के लिए।"`,
+  detail_en: `
+  <p>Class component lifecycle happens in 3 phases:</p>
+  <p><strong>1. Mounting</strong> (component is being created):</p>
+  <ul>
+    <li><code>constructor()</code> — set up initial state</li>
+    <li><code>render()</code> — return JSX</li>
+    <li><code>componentDidMount()</code> — runs after the DOM is ready; this is where you make API calls</li>
+  </ul>
+  <p><strong>2. Updating</strong> (props/state change):</p>
+  <ul>
+    <li><code>render()</code> runs again</li>
+    <li><code>componentDidUpdate(prevProps, prevState)</code> — runs work after an update</li>
+  </ul>
+  <p><strong>3. Unmounting</strong> (component is being removed):</p>
+  <ul>
+    <li><code>componentWillUnmount()</code> — used for cleanup (clearing timers, removing subscriptions)</li>
+  </ul>
+  <p>In functional components, all of this is handled with the <strong><code>useEffect</code></strong> hook.</p>
+  `,
+  detail_hi: `
+  <p>Class component का lifecycle 3 phases में होता है:</p>
+  <p><strong>1. Mounting</strong>:</p>
+  <ul>
+    <li><code>constructor()</code> — initial state set करना</li>
+    <li><code>render()</code> — JSX return करना</li>
+    <li><code>componentDidMount()</code> — DOM तैयार होने के बाद चलता है</li>
+  </ul>
+  <p><strong>2. Updating</strong>:</p>
+  <ul>
+    <li><code>render()</code> दोबारा चलता है</li>
+    <li><code>componentDidUpdate(prevProps, prevState)</code></li>
+  </ul>
+  <p><strong>3. Unmounting</strong>:</p>
+  <ul>
+    <li><code>componentWillUnmount()</code> — cleanup के लिए</li>
+  </ul>
+  <p>Functional components में ये सब <strong><code>useEffect</code></strong> hook से handle होता है।</p>
+  `,
+  mistakes_en: ["Making API calls in <code>render()</code> instead of <code>componentDidMount()</code>, causing infinite loops or wasted calls on every render.", "Forgetting <code>componentWillUnmount()</code> cleanup, causing memory leaks similar to a missing useEffect cleanup function.", "Not comparing prevProps/prevState in componentDidUpdate, causing infinite update loops."],
+  mistakes_hi: ["API calls को <code>render()</code> में करना, <code>componentDidMount()</code> में नहीं, जिससे infinite loops या हर render पर बेकार calls हों।", "<code>componentWillUnmount()</code> cleanup भूल जाना, जिससे memory leaks हों।", "componentDidUpdate में prevProps/prevState compare न करना, जिससे infinite update loops हों।"],
+  key_en: ["3 phases: mount, update, unmount", "componentDidMount = API calls", "componentWillUnmount = cleanup", "useEffect replaces all 3 in functions"],
+  key_hi: ["3 phases: mount, update, unmount", "componentDidMount = API calls", "componentWillUnmount = cleanup", "Functions में useEffect तीनों की जगह लेता है"]
+},
+{
+  q_en: "How do React.lazy and Suspense enable code splitting?",
+  q_hi: "React.lazy और Suspense code splitting कैसे enable करते हैं?",
+  eli5_en: `Imagine packing for a trip. Instead of carrying every piece of clothing in one giant suitcase, you pack only what you need for today and grab the rest later. Code splitting works the same way.`,
+  eli5_hi: `सोचो तुम trip के लिए packing कर रहे हो। एक बड़े suitcase में सारे कपड़े ढोने की बजाय, तुम आज के लिए ज़रूरी चीज़ें पैक करते हो और बाकी बाद में लेते हो।`,
+  why_en: `Large React apps can ship megabytes of JavaScript that the user doesn't need immediately — a settings page, an admin panel, or a rarely-used modal. Code splitting is a direct, measurable way to improve real-world load time metrics (like Time to Interactive), which is why it's a standard production practice, not just a nice-to-have.`,
+  why_hi: `बड़ी React apps megabytes का JavaScript भेज सकती हैं जो user को तुरंत नहीं चाहिए — एक settings page, admin panel, या कम इस्तेमाल होने वाला modal। Code splitting real-world load time metrics (जैसे Time to Interactive) बेहतर करने का direct, measurable तरीका है, इसलिए ये production में standard practice है, सिर्फ nice-to-have नहीं।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "React.lazy enables code-splitting by dynamically importing a component only when it's rendered, reducing the initial bundle size. Suspense wraps it and shows a fallback UI while the component's code is being fetched."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "React.lazy किसी component को dynamically import करके code-splitting करता है, सिर्फ तभी जब वो render हो, जिससे initial bundle size कम होता है। Suspense उसे wrap करके code आने तक एक fallback UI दिखाता है।"`,
+  detail_en: `
+  <p><strong>Code splitting</strong> breaks your app's bundle into smaller pieces that load only when needed — this speeds up initial load time.</p>
+  <p><code>React.lazy()</code> lets you <strong>dynamically import</strong> a component, and <code>Suspense</code> lets you show a fallback UI while it's loading.</p>
+  <p>This is especially useful for route-based splitting — each page's code loads only when the user actually navigates to that route.</p>
+  `,
+  detail_hi: `
+  <p><strong>Code splitting</strong> app के bundle को छोटे टुकड़ों में तोड़ता है जो सिर्फ ज़रूरत पर load होते हैं।</p>
+  <p><code>React.lazy()</code> किसी component को <strong>dynamically import</strong> करने देता है, और <code>Suspense</code> loading के समय fallback UI दिखाता है।</p>
+  <p>ये especially route-based splitting के लिए उपयोगी है।</p>
+  `,
+  mistakes_en: ["Wrapping every tiny component in React.lazy, creating too many small network requests instead of a few meaningful chunks.", "Forgetting to wrap a lazy component in a Suspense boundary, causing a runtime error.", "Not handling load failures (e.g. a chunk failing on a flaky network) with an error boundary alongside Suspense."],
+  mistakes_hi: ["हर छोटे component को React.lazy में लपेटना, जिससे कुछ meaningful chunks की बजाय बहुत सारी छोटी network requests बन जाएँ।", "Lazy component को Suspense boundary में लपेटना भूल जाना, जिससे runtime error आए।", "Load failures (जैसे flaky network पर chunk fail होना) को Suspense के साथ error boundary से handle न करना।"],
+  key_en: ["Splits bundle into smaller chunks", "React.lazy = dynamic import", "Suspense shows fallback while loading", "Great for route-based splitting"],
+  key_hi: ["Bundle को छोटे chunks में तोड़ता है", "React.lazy = dynamic import", "Suspense loading में fallback दिखाता है", "Route-based splitting के लिए बढ़िया"]
+},
+{
+  q_en: "When do you need Redux or another state management library?",
+  q_hi: "Redux या दूसरी state management library की ज़रूरत कब पड़ती है?",
+  eli5_en: `Imagine a small family sharing one whiteboard note — easy. Now imagine a huge company where hundreds of people need the same up-to-date information, tracked carefully with a clear rulebook. That's what Redux is for.`,
+  eli5_hi: `सोचो एक छोटा परिवार एक whiteboard note share करता है — आसान। अब सोचो एक बड़ी कंपनी जहाँ सैकड़ों लोगों को same जानकारी चाहिए, एक साफ rulebook के साथ track होती हुई। Redux इसी के लिए है।`,
+  why_en: `This is fundamentally a scaling question, and interviewers ask it to see if you can reason about tradeoffs rather than reaching for the "trendiest" tool by default. Introducing Redux to a small app adds real complexity and boilerplate; skipping it in a genuinely large, deeply-nested app causes prop-drilling pain and hard-to-trace bugs.`,
+  why_hi: `ये मूल रूप से scaling का सवाल है, और interviewers ये इसलिए पूछते हैं देखने के लिए कि क्या तुम trade-offs पर सोच सकते हो, सिर्फ default में "trendiest" tool की तरफ नहीं जाते। छोटी app में Redux लाना असली complexity और boilerplate जोड़ता है; genuinely बड़ी, deeply-nested app में इसे skip करना prop-drilling की परेशानी और मुश्किल से track होने वाले bugs लाता है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "You reach for Redux or similar state management when many unrelated components need to read and update the same data, when state updates get complex, or when Context alone starts causing too many unrelated re-renders — for simple, localized state, useState or Context is enough."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "Redux जैसी state management तब चाहिए जब बहुत सारे unrelated components एक ही data पढ़ते-बदलते हों, state updates complex हो जाएं, या सिर्फ Context से बहुत ज़्यादा unrelated re-renders होने लगें — simple, local state के लिए useState या Context ही काफ़ी है।"`,
+  detail_en: `
+  <p>React's built-in state (useState/Context) is enough for small-to-medium apps, but larger applications run into these problems:</p>
+  <ul>
+    <li>Sharing state across many components (deep prop drilling).</li>
+    <li>Complex state update logic that needs to stay predictable and debuggable.</li>
+    <li>Needing to trace or log state changes (time-travel debugging).</li>
+  </ul>
+  <p><strong>Redux</strong> is a predictable state container with:</p>
+  <ul>
+    <li><strong>Store</strong> — the entire app's state in a single object.</li>
+    <li><strong>Actions</strong> — plain objects describing what happened.</li>
+    <li><strong>Reducers</strong> — pure functions that return a new state based on an action.</li>
+  </ul>
+  <div class="tip"><b>Today:</b> Redux Toolkit (RTK) is the modern standard — it reduces boilerplate. For smaller projects, the Context API or lighter libraries like Zustand are also popular.</div>
+  `,
+  detail_hi: `
+  <p>React की built-in state छोटी-medium apps के लिए काफी है, लेकिन बड़ी applications में ये problems आती हैं:</p>
+  <ul>
+    <li>कई components के बीच state share करना।</li>
+    <li>Complex state update logic जो predictable रहनी चाहिए।</li>
+    <li>State changes को trace/log करने की ज़रूरत।</li>
+  </ul>
+  <p><strong>Redux</strong> एक predictable state container है जिसमें:</p>
+  <ul>
+    <li><strong>Store</strong> — पूरी app की state एक object में।</li>
+    <li><strong>Actions</strong> — plain objects जो बताते हैं क्या हुआ।</li>
+    <li><strong>Reducers</strong> — pure functions जो नई state return करते हैं।</li>
+  </ul>
+  <div class="tip"><b>आजकल:</b> Redux Toolkit (RTK) modern standard है। छोटे projects के लिए Context API या Zustand भी popular हैं।</div>
+  `,
+  mistakes_en: ["Reaching for Redux by default on a small app that could easily use useState/Context, adding unnecessary boilerplate.", "Mutating state directly inside a reducer instead of returning a new state object.", "Putting truly local, component-only state (like a dropdown's open/closed flag) into the global store."],
+  mistakes_hi: ["एक छोटी app पर default में Redux इस्तेमाल करना जो आसानी से useState/Context से चल सकती थी, बेवजह boilerplate जोड़ना।", "Reducer के अंदर state को directly mutate करना, नया state object return करने की बजाय।", "पूरी तरह local, component-only state (जैसे dropdown की open/closed flag) को global store में डालना।"],
+  key_en: ["Use for large apps with deep sharing", "Store = single source of truth", "Reducers must be pure functions", "RTK reduces Redux boilerplate today"],
+  key_hi: ["Deep sharing वाली बड़ी apps के लिए इस्तेमाल करो", "Store = single source of truth", "Reducers pure functions होने चाहिए", "RTK आजकल Redux boilerplate कम करता है"]
+},
+{
+  q_en: "What is a Higher Order Component (HOC)?",
+  q_hi: "Higher Order Component (HOC) क्या है?",
+  eli5_en: `Imagine you have a plain t-shirt (a component) and you slip a jacket over it (the HOC) that adds pockets and a hood — without changing the original t-shirt at all.`,
+  eli5_hi: `सोचो तुम्हारे पास एक plain t-shirt (component) है और उसके ऊपर एक jacket (HOC) पहन लेते हो जो pockets और hood जोड़ देती है — असली t-shirt को बदले बिना।`,
+  why_en: `HOCs are less common in new code today (custom hooks usually do the job more simply), but you'll still find them in popular libraries like older React Router or Redux's <code>connect()</code>. Recognizing the pattern — and knowing why the community mostly moved to hooks instead — is a good signal of ecosystem awareness.`,
+  why_hi: `HOCs आज नए code में कम आम हैं (custom hooks आमतौर पर काम आसान कर देते हैं), पर तुम्हें ये अभी भी popular libraries जैसे पुराने React Router या Redux के <code>connect()</code> में मिलेंगे। इस pattern को पहचानना — और ये जानना कि community ज़्यादातर hooks की तरफ क्यों shift हुई — ecosystem की अच्छी समझ का signal है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "A HOC is a function that takes a component and returns a new component with additional props or behavior — a pattern for reusing component logic, though custom hooks are now often preferred for the same purpose."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "HOC एक function है जो एक component लेकर एक नया component देता है जिसमें extra props या behaviour जुड़ा होता है — component logic reuse करने का एक pattern है, हालांकि आजकल इसी काम के लिए अक्सर custom hooks पसंद किए जाते हैं।"`,
+  detail_en: `
+  <p>An HOC is a function that takes a component and returns a <strong>new, enhanced component</strong>. It's a pattern for reusing component logic (very popular before Hooks existed).</p>
+  <p>Naming convention: starts with <code>with</code> (like <code>withRouter</code>, <code>withAuth</code>). Nowadays, <strong>custom hooks</strong> are usually preferred since they're simpler and avoid "wrapper hell."</p>
+  `,
+  detail_hi: `
+  <p>HOC एक function है जो कोई component लेता है और एक <strong>नया, enhanced component</strong> return करता है।</p>
+  <p>आजकल <strong>custom hooks</strong> ज़्यादा पसंद किए जाते हैं क्योंकि ये आसान हैं और "wrapper hell" से बचाते हैं।</p>
+  `,
+  mistakes_en: ["Stacking many HOCs on one component ('wrapper hell'), making the component tree hard to debug in DevTools.", "Forgetting to forward all props (<code>{...props}</code>) to the wrapped component, silently breaking functionality.", "Creating a new HOC-wrapped component inside a render function, causing the wrapped component to remount on every render."],
+  mistakes_hi: ["एक component पर बहुत सारे HOCs लगाना ('wrapper hell'), जिससे DevTools में component tree debug करना मुश्किल हो जाए।", "Wrapped component को सारे props (<code>{...props}</code>) forward करना भूल जाना, जिससे functionality चुपचाप टूट जाए।", "Render function के अंदर नया HOC-wrapped component बनाना, जिससे wrapped component हर render पर remount हो।"],
+  key_en: ["Function that returns an enhanced component", "Naming convention: withX", "Popular before Hooks existed", "Custom hooks now usually preferred"],
+  key_hi: ["Function जो enhanced component return करता है", "Naming convention: withX", "Hooks से पहले popular था", "अब आमतौर पर custom hooks पसंद किए जाते हैं"]
+},
+{
+  q_en: "What is useReducer and when should you use it over useState?",
+  q_hi: "useReducer क्या है और इसे useState की बजाय कब इस्तेमाल करना चाहिए?",
+  eli5_en: `useState is like a simple light switch — on or off, one job. useReducer is like a control panel with a rulebook: you press a labeled button (an action), and the rulebook (reducer) decides exactly what should happen next.`,
+  eli5_hi: `useState एक simple light switch जैसा है — on या off। useReducer एक rulebook वाला control panel जैसा है: तुम labeled बटन दबाते हो (action), और rulebook (reducer) तय करती है आगे क्या होना चाहिए।`,
+  why_en: `As state logic grows — multiple related fields updating together, or several different types of updates possible — spreading it across many separate useState calls with scattered update logic becomes hard to follow and easy to get inconsistent. useReducer centralizes "what can happen to this state" into one readable place, which is genuinely useful for real forms, wizards, and complex UI state.`,
+  why_hi: `जैसे-जैसे state logic बड़ी होती है — कई related fields एक साथ update होना, या कई तरह के updates possible होना — इसे कई अलग-अलग useState calls में बिखरे हुए update logic के साथ फैलाना समझना मुश्किल और inconsistent होना आसान हो जाता है। useReducer "इस state के साथ क्या हो सकता है" को एक readable जगह में centralize करता है, जो असली forms, wizards, और complex UI state के लिए genuinely उपयोगी है।`,
+  kid_en: `<b>🎤 How to say it in the interview:</b> I'd say: "useReducer manages state through a reducer function and dispatched actions, similar to Redux. It's preferable to useState when state logic is complex, involves multiple sub-values, or the next state depends on the previous one."`,
+  kid_hi: `<b>🎤 Interview में ऐसे बोलो:</b> बोलोगे: "useReducer एक reducer function और dispatch किए गए actions के ज़रिए state manage करता है, Redux जैसा। ये useState से बेहतर है जब state logic complex हो, कई sub-values शामिल हों, या अगली state पिछली state पर depend करती हो।"`,
+  detail_en: `
+  <p><code>useReducer</code> is used to manage complex state logic — especially when the next state depends on the previous state and an action. It's inspired by Redux's reducer pattern.</p>
+  <p><strong>Use useState</strong> for simple, independent values.<br><strong>Use useReducer</strong> when state is complex, has multiple sub-values, or the next state depends heavily on the previous one across multiple action types.</p>
+  `,
+  detail_hi: `
+  <p><code>useReducer</code> complex state logic manage करने के लिए इस्तेमाल होता है — खासकर जब next state पिछली state और किसी action पर depend करे।</p>
+  <p><strong>useState इस्तेमाल करो</strong> simple values के लिए।<br><strong>useReducer इस्तेमाल करो</strong> जब state complex हो या कई action types हों।</p>
+  `,
+  mistakes_en: ["Mutating state directly inside the reducer function instead of returning a brand new state object.", "Using useReducer for trivially simple state, adding unnecessary ceremony (action types, dispatch) for a single boolean toggle.", "Forgetting a default case in the switch statement, causing dispatch of an unknown action type to silently return undefined."],
+  mistakes_hi: ["Reducer function के अंदर state को directly mutate करना, बिल्कुल नया state object return करने की बजाय।", "बहुत ही simple state के लिए useReducer इस्तेमाल करना, एक boolean toggle के लिए बेवजह ceremony (action types, dispatch) जोड़ना।", "Switch statement में default case भूल जाना, जिससे unknown action type dispatch करने पर चुपचाप undefined return हो।"],
+  key_en: ["Best for complex, multi-action state", "Reducer must be a pure function", "dispatch({type}) triggers updates", "Inspired by Redux pattern"],
+  key_hi: ["Complex, multi-action state के लिए बेहतरीन", "Reducer pure function होना चाहिए", "dispatch({type}) updates trigger करता है", "Redux pattern से inspired"]
+}
+];
+
+// ---------------- RENDER LOGIC ----------------
+let currentTab = 'js';
+const questionsEl = document.getElementById('questions');
+const sidebarLinksEl = document.getElementById('sidebarLinks');
+const searchInput = document.getElementById('searchInput');
+const visibleCountEl = document.getElementById('visibleCount');
+
+document.getElementById('totalCount').textContent = jsData.length + reactData.length;
+
+function updateProgress(){
+  document.getElementById('readCount').textContent = readSet.size;
+  const total = jsData.length + reactData.length;
+  document.getElementById('progressFill').style.width = (readSet.size / total * 100) + '%';
+}
+
+function applyStaticTranslations(){
+  document.querySelectorAll('.translatable').forEach(el => {
+    const val = currentLang === 'hi' ? el.getAttribute('data-hi') : el.getAttribute('data-en');
+    if(val !== null) el.innerHTML = val;
+  });
+  document.body.setAttribute('lang-mode', currentLang);
+}
+
+function render(){
+  const data = currentTab === 'js' ? jsData : reactData;
+  const term = searchInput.value.trim().toLowerCase();
+  const filtered = data.filter(item => {
+    const q = (item.q_en + ' ' + item.q_hi).toLowerCase();
+    const body = (item.eli5_en + ' ' + item.detail_en + ' ' + (item.kid_en||'')).toLowerCase();
+    return q.includes(term) || body.includes(term);
+  });
+
+  visibleCountEl.textContent = filtered.length;
+
+  if(filtered.length === 0){
+    questionsEl.innerHTML = `<div class="empty-state">${currentLang==='hi' ? 'कुछ नहीं मिला 🔍<br>दूसरा keyword try करो' : 'Nothing found 🔍<br>try a different keyword'}</div>`;
+    sidebarLinksEl.innerHTML = '';
+    return;
+  }
+
+  const L = currentLang === 'hi'
+    ? { answer:'📖 पूरा और आसान जवाब', mistakes:'⚠️ आम गलतियाँ', keypoints:'🔑 Quick Revision', tip:'💡 सुझाव:' }
+    : { answer:'📖 The Complete, Simple Answer', mistakes:'⚠️ Common Mistakes', keypoints:'🔑 Quick Revision', tip:'💡 Tip:' };
+
+  questionsEl.innerHTML = filtered.map((item, i) => {
+    const id = 'card-' + currentTab + '-' + i;
+    const qText = currentLang === 'hi' ? item.q_hi : item.q_en;
+    const eli5 = currentLang === 'hi' ? item.eli5_hi : item.eli5_en;
+    const why = currentLang === 'hi' ? item.why_hi : item.why_en;
+    const detail = currentLang === 'hi' ? item.detail_hi : item.detail_en;
+    const tip = currentLang === 'hi' ? item.tip_hi : item.tip_en;
+    const mistakes = currentLang === 'hi' ? item.mistakes_hi : item.mistakes_en;
+    const keypoints = currentLang === 'hi' ? item.key_hi : item.key_en;
+    const kid = currentLang === 'hi' ? item.kid_hi : item.kid_en;
+
+    const mistakesHtml = mistakes ? mistakes.map(m => `<div class="mistake-item"><span class="mistake-x">✕</span><span>${m}</span></div>`).join('') : '';
+    const keypointsHtml = keypoints ? `<div class="keypoints-grid">${keypoints.map(k => `<span class="kp-chip">✓ ${k}</span>`).join('')}</div>` : '';
+
+    return `
+    <div class="card" id="${id}">
+      <div class="qrow" onclick="toggleCard('${id}')">
+        <div class="qnum">Q${String(i+1).padStart(2,'0')}</div>
+        <div class="qmain">
+          <span class="qtag ${currentTab}">${currentTab === 'js' ? 'JavaScript' : 'React JS'}</span>
+          <p class="qtext ${currentLang==='hi' ? 'hi-text' : ''}">${qText}</p>
+        </div>
+        <div class="chev">▶</div>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="block oneanswer">
+            <div class="block-label">${L.answer}</div>
+            <p>${eli5}</p>
+            ${kid ? `<p>${kid}</p>` : ''}
+            ${why ? `<p>${why}</p>` : ''}
+            ${detail}
+            ${tip ? `<div class="tip"><b>${L.tip}</b> ${tip}</div>` : ''}
+            ${mistakesHtml ? `<div class="inline-sub-label">${L.mistakes}</div>${mistakesHtml}` : ''}
+            ${keypointsHtml ? `<div class="inline-sub-label">${L.keypoints}</div>${keypointsHtml}` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  sidebarLinksEl.innerHTML = filtered.map((item, i) => {
+    const id = 'card-' + currentTab + '-' + i;
+    const qText = currentLang === 'hi' ? item.q_hi : item.q_en;
+    const label = qText.length > 40 ? qText.slice(0,40) + '…' : qText;
+    return `<a href="#${id}" id="link-${id}" onclick="jumpTo(event,'${id}')"><span class="check"></span>${i+1}. ${label}</a>`;
+  }).join('');
+}
+
+function toggleCard(id){
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+  if(card.classList.contains('open')){
+    readSet.add(id);
+    const link = document.getElementById('link-' + id);
+    if(link) link.classList.add('read');
+    updateProgress();
+  }
+}
+
+function jumpTo(e, id){
+  e.preventDefault();
+  const card = document.getElementById(id);
+  card.classList.add('open');
+  readSet.add(id);
+  const link = document.getElementById('link-' + id);
+  if(link) link.classList.add('read');
+  updateProgress();
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    searchInput.value = '';
+    render();
+    window.scrollTo({top: document.querySelector('.controls').offsetTop - 80, behavior:'smooth'});
+  });
+});
+
+searchInput.addEventListener('input', render);
+
+document.getElementById('langEnBtn').addEventListener('click', () => {
+  currentLang = 'en';
+  document.getElementById('langEnBtn').classList.add('active');
+  document.getElementById('langHiBtn').classList.remove('active');
+  applyStaticTranslations();
+  render();
+});
+document.getElementById('langHiBtn').addEventListener('click', () => {
+  currentLang = 'hi';
+  document.getElementById('langHiBtn').classList.add('active');
+  document.getElementById('langEnBtn').classList.remove('active');
+  applyStaticTranslations();
+  render();
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.body.setAttribute('data-theme', currentTheme);
+  document.getElementById('themeBtn').innerHTML = currentTheme === 'dark'
+    ? '☀️ <span id="themeLabel">Light</span>'
+    : '🌙 <span id="themeLabel">Dark</span>';
+});
+
+render();
+updateProgress();
+</script>
+</body>
+</html>
